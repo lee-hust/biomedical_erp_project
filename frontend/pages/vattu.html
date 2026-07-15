@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Biomedical ERP - Quản lý vật tư</title>
+
+    <!-- ANTI-FLICKER THEME BOOT — must run before any CSS is applied -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                var dark = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var el = document.documentElement;
+                if (dark) el.classList.add('dark');
+                el.style.colorScheme = dark ? 'dark' : 'light';
+                el.dataset.theme = dark ? 'dark' : 'light';
+            } catch (_) { /* localStorage blocked — fall back to CSS defaults */ }
+        })();
+    </script>
+
+    <!-- Tailwind Play CDN — config MUST be assigned AFTER the script loads -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
+
+    <!-- Icons + font -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Flatpickr date-picker (used by add/edit modals) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.jsdelivr.net/flatpickr/dist/l10n/vn.js"></script>
+
+    <!-- Application CSS — load order matters -->
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/variations.css">
+    <link rel="stylesheet" href="../css/vattu.css">
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 antialiased min-h-screen flex transition-colors duration-300">
+
+<aside class="w-64 bg-[#0c2340] text-white flex flex-col justify-between fixed inset-y-0 left-0 z-30 shadow-xl">
+    <div>
+        <div class="px-6 py-5 border-b border-slate-800 flex items-center space-x-3 bg-[#091b33]">
+            <div class="bg-blue-600 text-white p-2 rounded-xl flex items-center justify-center w-9 h-9 shadow-md">
+                <i class="fa-solid fa-square-plus text-lg"></i>
+            </div>
+            <div>
+                <span class="text-xs font-extrabold tracking-wider block text-white">BIOMEDICAL ERP</span>
+                <span class="text-[9px] text-blue-400 font-bold tracking-widest uppercase">Bưu Điện Hospital</span>
+            </div>
+        </div>
+
+        <nav class="mt-4 px-3 space-y-1">
+            <a href="dashboard.html" id="nav-dashboard" class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                <i class="fa-solid fa-chart-pie text-base text-slate-400"></i>
+                <span>Tổng quan</span>
+            </a>
+            <div class="space-y-1">
+                <div class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition cursor-pointer group" onclick="toggleStorageMenu()">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-warehouse text-base text-slate-400 group-hover:text-white"></i>
+                        <span>Quản lý kho</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 transition-transform duration-200" id="storage-arrow"></i>
+                </div>
+
+                <div class="pl-9 pr-2 space-y-1 pt-0.5" id="storage-dropdown">
+
+                    <a href="thietbi.html" id="nav-thietbi" class="flex items-center space-x-3 px-3 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-800/60 hover:text-white rounded-lg transition">
+                        <i class="fa-solid fa-microscope text-xs text-slate-400"></i> <span>Thiết bị</span>
+                    </a>
+
+                    <a href="vattu.html" id="nav-vattu" class="flex items-center space-x-3 px-3 py-2 text-xs font-bold bg-[#0064e0] text-white rounded-lg shadow-md shadow-blue-500/10">
+                        <i class="fa-solid fa-box-open text-xs text-white"></i> <span>Vật tư</span>
+                    </a>
+
+                    <div class="pl-5 space-y-0.5 pt-0.5 border-l border-slate-700/40 ml-2.5">
+                        <button onclick="switchSubTab('quan-ly')" id="btn-sub-quan-ly" class="w-full text-left px-2 py-1.5 rounded-md text-[11px] font-bold bg-slate-800/60 text-white flex items-center justify-between transition cursor-pointer">
+                            <span>Quản lý vật tư</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white" id="dot-sub-quan-ly"></span>
+                        </button>
+
+                        <button onclick="switchSubTab('tieu-hao')" id="btn-sub-tieu-hao" class="w-full text-left px-2 py-1.5 rounded-md text-[11px] font-semibold text-slate-400 hover:bg-slate-800/40 hover:text-white flex items-center justify-between transition cursor-pointer">
+                            <span>Vật tư tiêu hao</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white hidden" id="dot-sub-tieu-hao"></span>
+                        </button>
+                    </div>
+
+                    <a href="sinhmavattu.html" id="nav-sinhmavattu" class="flex items-center space-x-3 px-3 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-800/60 hover:text-white rounded-lg transition">
+                        <i class="fa-solid fa-qrcode text-xs text-slate-400"></i> <span>Sinh mã thiết bị vật tư</span>
+                    </a>
+                </div>
+            </div>
+            <a href="qrcode.html" class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                <i class="fa-solid fa-qrcode text-base text-slate-400"></i>
+                <span>QR/Barcode/RFID</span>
+            </a>
+
+            <a href="baotri.html" class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                <i class="fa-solid fa-screwdriver-wrench text-base text-slate-400"></i>
+                <span>Bảo trì</span>
+            </a>
+            <a href="bando.html" class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                <i class="fa-solid fa-map-location-dot text-base text-slate-400"></i>
+                <span>Bản đồ 2D</span>
+            </a>
+
+            <a href="phauthuat.html" class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                <i class="fa-solid fa-file-invoice-with-usd text-base text-slate-400"></i>
+                <span>Phẫu thuật</span>
+            </a>
+            <a href="caidat.html" class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                <i class="fa-solid fa-sliders text-base text-slate-400"></i>
+                <span>Cài đặt</span>
+            </a>
+        </nav>
+    </div>
+
+    <div class="p-4 border-t border-slate-800 bg-[#091b33]/50">
+        <div class="flex items-center space-x-3 px-2 py-1.5">
+            <div class="w-8 h-8 rounded-xl bg-slate-700 font-extrabold text-white text-xs flex items-center justify-center border border-slate-600 shadow-inner">AD</div>
+            <div class="text-[11px]">
+                <span class="font-bold block text-white">Quản trị viên</span>
+                <span class="text-slate-500 block text-[10px]">Phòng vật tư - TTB</span>
+            </div>
+        </div>
+        <a href="javascript:void(0)" onclick="dang_xuat_he_thong()" class="mt-4 flex items-center justify-center space-x-2 w-full py-2 bg-red-950/40 hover:bg-red-900/40 text-red-400 border border-red-900/30 rounded-xl text-[11px] font-bold transition">
+            <i class="fa-solid fa-right-from-bracket"></i> <span>Đăng xuất hệ thống</span>
+        </a>
+    </div>
+
+    <div class="p-4 border-t border-slate-700/40 bg-slate-900/30">
+        <div class="flex items-center space-x-3 text-xs text-slate-400 bg-slate-800/50 p-2.5 rounded-xl border border-slate-700/30">
+            <i class="fa-solid fa-headset text-base text-blue-400"></i>
+            <div>
+                <p class="font-bold text-slate-300">Hỗ trợ kỹ thuật</p>
+                <p class="font-medium text-[11px]">(028) 7300 8888</p>
+            </div>
+        </div>
+        <button class="w-full mt-3 flex items-center justify-center space-x-2 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+            <i class="fa-solid fa-angles-left text-[11px]"></i>
+            <span>Thu gọn menu</span>
+        </button>
+    </div>
+</aside>
+
+<div class="flex-1 pl-64 flex flex-col min-h-screen">
+
+    <header class="h-16 bg-white border-b border-gray-200/80 dark:bg-[#1e293b] dark:border-slate-700 px-8 flex items-center justify-between sticky top-0 z-20 shadow-sm transition-colors duration-200">
+        <div class="w-96 relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400"><i class="fa-solid fa-magnifying-glass text-sm"></i></span>
+            <input type="text" placeholder="Tìm kiếm vật tư, mã vật tư, LOT, hãng sản xuất... [Ctrl + K]" class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 dark:bg-slate-800 dark:border-slate-700 rounded-xl focus:outline-none text-xs text-gray-700 dark:text-slate-200 transition-colors">
+        </div>
+        <div class="flex items-center space-x-4">
+            <button onclick="toggleDarkMode()" class="p-2 bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-amber-400 rounded-xl hover:bg-gray-200 dark:hover:bg-slate-700 transition shadow-sm cursor-pointer flex items-center justify-center w-9 h-9" id="dark-mode-toggle" title="Chuyển đổi giao diện Sáng/Tối">
+                <i class="fa-solid fa-sun text-sm" id="dark-mode-icon"></i>
+            </button>
+
+            <div class="flex bg-gray-50 border border-gray-200 dark:bg-slate-800 dark:border-slate-700 p-1 rounded-xl text-xs font-semibold text-gray-600 dark:text-slate-300 transition-colors shadow-sm">
+                <button onclick="mo_modal_tao_nhanh_vattu()" class="bg-[#0064e0] hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-bold flex items-center space-x-1.5 transition-colors cursor-pointer shadow-sm">
+                    <i class="fa-solid fa-plus text-[10px]"></i>
+                    <span>Tạo vật tư mới</span>
+                </button>
+                <button class="px-2.5 py-1.5 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </button>
+            </div>
+
+            <div id="modal-tao-nhanh-vattu" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transition-colors duration-300">
+
+                    <div class="flex items-center justify-between mb-5 border-b border-gray-100 dark:border-slate-800 pb-3">
+                        <div class="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
+                            <i class="fa-solid fa-bolt text-lg"></i>
+                            <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wide">Tạo nhanh vật tư</h3>
+                        </div>
+                        <button type="button" onclick="dong_modal_tao_nhanh_vattu()" class="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors text-2xl relative cursor-pointer">
+                            &times;
+                        </button>
+                    </div>
+
+                    <!-- Bulk-import danh mục từ Excel -->
+                    <div class="mb-4 space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="tai_file_excel_mau_vattu()"
+                                    class="flex items-center justify-center space-x-2 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm cursor-pointer transition-all">
+                                <i class="fa-solid fa-file-excel"></i>
+                                <span>Tải Excel mẫu</span>
+                            </button>
+                            <button type="button" onclick="document.getElementById('input-file-danh-muc-vt').click()"
+                                    class="flex items-center justify-center space-x-2 py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm cursor-pointer transition-all">
+                                <i class="fa-solid fa-file-import"></i>
+                                <span>Nhập từ Excel</span>
+                            </button>
+                        </div>
+                        <input type="file" id="input-file-danh-muc-vt" accept=".xlsx, .xls, .csv"
+                               onchange="xu_ly_upload_danh_muc_vattu(event)" class="hidden">
+                        <div id="trang-thai-import-danh-muc" class="hidden text-[11px] font-semibold text-center"></div>
+                    </div>
+
+                    <div class="relative flex items-center py-1 mb-2">
+                        <div class="flex-grow border-t border-gray-200 dark:border-slate-700"></div>
+                        <span class="mx-3 text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Hoặc nhập lẻ</span>
+                        <div class="flex-grow border-t border-gray-200 dark:border-slate-700"></div>
+                    </div>
+
+                    <form onsubmit="xu_ly_luu_vattu_nhanh(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase">Mã vật tư (*)</label>
+                            <input type="text" id="nhanh-ma-vt" required placeholder="VD: VT-001..."
+                                   class="w-full p-3 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-900 dark:text-white mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase">Tên vật tư (*)</label>
+                            <input type="text" id="nhanh-ten-vt" required placeholder="Nhập tên vật tư đầy đủ..."
+                                   class="w-full p-3 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-900 dark:text-white mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase">Nhóm vật tư</label>
+                                <input type="text" list="goi-y-nhom-nhanh" id="nhanh-nhom-vt" placeholder="Chọn / Nhập..."
+                                       class="w-full p-3 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-900 dark:text-white mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                                <datalist id="goi-y-nhom-nhanh"></datalist>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase">Đơn vị tính</label>
+                                <input type="text" id="nhanh-dvt" placeholder="Cái, Hộp, Chai..."
+                                       class="w-full p-3 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-900 dark:text-white mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-submit-vattu-nhanh" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl mt-4 transition-all shadow-lg shadow-blue-600/20 cursor-pointer">
+                            LƯU VẬT TƯ MỚI
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="relative">
+                <button onclick="document.getElementById('header-dropdown-menu').classList.toggle('hidden')"
+                        class="flex items-center space-x-2.5 pl-3 pr-1.5 py-1 bg-gray-50/60 border border-gray-200 hover:bg-gray-100 dark:bg-slate-800/40 dark:border-slate-700/80 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer shadow-sm group">
+                    <div class="text-right overflow-hidden max-w-[110px] hidden sm:block space-y-0.5">
+                        <span id="header-user-name-btn" class="font-bold block text-gray-900 dark:text-slate-200 text-[11px] truncate leading-tight">Đang tải...</span>
+                        <span id="header-user-role-btn" class="text-slate-400 dark:text-slate-500 block text-[9px] uppercase tracking-wider font-extrabold truncate leading-none">...</span>
+                    </div>
+                    <div id="header-avatar-btn" class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-[11px] shadow-md shadow-blue-500/10 shrink-0 font-mono">
+                        --
+                    </div>
+                </button>
+
+                <div id="header-dropdown-menu" class="hidden absolute right-0 top-11 bg-white dark:bg-[#0f172a] rounded-xl shadow-2xl border border-gray-100 dark:border-slate-800/80 w-48 overflow-hidden transition-all duration-200 z-50">
+
+                    <div class="p-3 bg-gray-50/50 dark:bg-slate-800/20 border-b border-gray-100 dark:border-slate-800/60 flex items-center space-x-2.5">
+                        <div id="header-avatar" class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-[11px] font-mono shadow-inner">
+                            --
+                        </div>
+                        <div class="overflow-hidden space-y-0.5">
+                            <span id="header-user-name" class="font-bold block text-gray-900 dark:text-slate-100 text-xs truncate leading-tight">Đang tải...</span>
+                            <span id="header-user-role" class="text-slate-400 dark:text-slate-500 block text-[9px] uppercase tracking-wider font-extrabold truncate leading-none">...</span>
+                        </div>
+                    </div>
+
+                    <div class="p-1.5 space-y-0.5">
+                        <a href="#" class="flex items-center space-x-2 px-2.5 py-2 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800/60 hover:text-gray-900 dark:hover:text-white transition-all text-xs font-semibold group">
+                            <i class="fa-regular fa-user text-slate-400 group-hover:text-blue-500 transition-colors text-[10px]"></i>
+                            <span>Hồ sơ tài khoản</span>
+                        </a>
+                        <a href="#" class="flex items-center space-x-2 px-2.5 py-2 rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800/60 hover:text-gray-900 dark:hover:text-white transition-all text-xs font-semibold group">
+                            <i class="fa-solid fa-sliders text-slate-400 group-hover:text-blue-500 transition-colors text-[10px]"></i>
+                            <span>Cài đặt cá nhân</span>
+                        </a>
+                        <div class="my-1 border-t border-gray-100 dark:border-slate-800/60"></div>
+                        <a href="javascript:void(0)" onclick="dang_xuat_he_thong()"
+                           class="flex items-center space-x-2 px-2.5 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all text-xs font-bold group">
+                            <i class="fa-solid fa-right-from-bracket text-[10px] text-red-400 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors"></i>
+                            <span>Đăng xuất</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="p-6 flex-grow space-y-6">
+
+        <div id="content-tab-quan-ly" class="space-y-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="tb-title text-3xl font-black tracking-tight">Quản lý vật tư</h1>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 font-medium mt-3">Theo dõi tổng thể danh mục, lưu lượng xuất nhập kho và cảnh báo hạn dùng</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 stagger">
+                <div class="tb-kpi tb-kpi--info kpi-shine">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-extrabold text-gray-500 dark:text-gray-400 uppercase">Tổng vật tư</p>
+                        <span class="tb-kpi__icon bg-blue-50 dark:bg-blue-950/40">
+                            <i class="fa-solid fa-box text-blue-600 text-base"></i>
+                        </span>
+                    </div>
+                    <h3 id="kpi-tong-vattu" class="tb-kpi__value text-3xl font-black text-gray-900 dark:text-white mt-1">...</h3>
+                    <p class="text-xs text-emerald-500 font-bold mt-1.5">● <span class="text-gray-400 dark:text-gray-400 font-medium">Danh mục lưu kho</span></p>
+                </div>
+
+                <div class="tb-kpi tb-kpi--warning kpi-shine">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-extrabold text-gray-500 dark:text-gray-400 uppercase">Sắp hết hạn</p>
+                        <span class="tb-kpi__icon bg-amber-50 dark:bg-amber-950/40">
+                            <i class="fa-solid fa-hourglass-half text-amber-600 text-base"></i>
+                        </span>
+                    </div>
+                    <h3 id="kpi-sap-het-han" class="tb-kpi__value text-3xl font-black text-amber-600 dark:text-amber-500 mt-1">...</h3>
+                    <p class="text-xs text-amber-600 font-medium mt-1.5">Trong 30 ngày tới</p>
+                </div>
+
+                <div class="tb-kpi tb-kpi--warning kpi-shine">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-extrabold text-gray-500 dark:text-gray-400 uppercase">Tồn kho thấp</p>
+                        <span class="tb-kpi__icon bg-orange-50 dark:bg-orange-950/40">
+                            <i class="fa-solid fa-triangle-exclamation text-orange-600 text-base"></i>
+                        </span>
+                    </div>
+                    <h3 id="kpi-ton-kho-thap" class="tb-kpi__value text-3xl font-black text-gray-900 dark:text-white mt-1">...</h3>
+                    <p class="text-xs text-red-500 font-medium mt-1.5">Dưới mức tối thiểu</p>
+                </div>
+
+                <div class="tb-kpi tb-kpi--danger kpi-shine">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-extrabold text-gray-500 dark:text-gray-400 uppercase">Hết hạn</p>
+                        <span class="tb-kpi__icon bg-rose-50 dark:bg-rose-950/40">
+                            <i class="fa-solid fa-circle-xmark text-rose-600 text-base"></i>
+                        </span>
+                    </div>
+                    <h3 id="kpi-da-het-han" class="tb-kpi__value text-3xl font-black text-rose-600 dark:text-rose-400 mt-1">...</h3>
+                    <p class="text-xs text-red-600 font-bold mt-1.5">Cần xử lý ngay</p>
+                </div>
+
+                <div class="tb-kpi tb-kpi--asset kpi-shine">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-extrabold text-gray-500 dark:text-gray-400 uppercase">Giá trị tồn kho</p>
+                        <span class="tb-kpi__icon bg-indigo-50 dark:bg-indigo-950/40">
+                            <i class="fa-solid fa-wallet text-indigo-600 text-base"></i>
+                        </span>
+                    </div>
+                    <h3 id="kpi-gia-tri-kho" class="tb-kpi__value text-3xl font-black text-gray-900 dark:text-white mt-1">...</h3>
+                    <p class="text-xs text-emerald-500 font-bold mt-1.5">● <span class="text-gray-400 dark:text-gray-400 font-medium">Tổng vốn tài sản</span></p>
+                </div>
+            </div>
+
+
+            <div class="bg-white dark:bg-[#1e293b] p-4 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm flex flex-wrap items-center justify-between gap-4 text-xs font-semibold text-gray-600 dark:text-slate-300 transition-colors">
+
+                <div class="flex items-center space-x-3">
+                    <select id="select-nhom-vattu" onchange="dong_bo_danh_sach_vattu()" class="p-2 bg-gray-50 border dark:bg-slate-800 dark:border-slate-700 rounded-xl outline-none text-gray-700 dark:text-white">
+                        <option value="all">Tất cả nhóm vật tư</option>
+                    </select>
+
+                    <select id="select-hang-san-xuat" onchange="dong_bo_danh_sach_vattu()" class="p-2 bg-gray-50 border rounded-xl outline-none text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-white">
+                        <option value="all">Tất cả hãng</option>
+                    </select>
+
+                    <div class="flex items-center bg-gray-50 border dark:bg-slate-800 dark:border-slate-700 rounded-xl px-2 py-1 text-gray-500">
+                        <input type="date" id="loc-tu-ngay" onchange="dong_bo_danh_sach_vattu()" class="bg-transparent outline-none text-center dark:text-white text-xs">
+                        <span class="mx-1 text-gray-400">→</span>
+                        <input type="date" id="loc-den-ngay" onchange="dong_bo_danh_sach_vattu()" class="bg-transparent outline-none text-center dark:text-white text-xs">
+                    </div>
+
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <button onclick="mo_modal_kho('nhap')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl flex items-center space-x-1.5 cursor-pointer transition">
+                        <i class="fa-solid fa-download"></i> <span>Nhập kho</span>
+                    </button>
+                    <button onclick="mo_modal_kho('xuat')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl flex items-center space-x-1.5 cursor-pointer transition">
+                        <i class="fa-solid fa-upload"></i> <span>Xuất kho</span>
+                    </button>
+                    <button onclick="dieu_huong_den_thong_bao()" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded-xl flex items-center space-x-1.5 cursor-pointer transition">
+                        <i class="fa-solid fa-bell"></i> <span>Thông báo</span>
+                    </button>
+                    <div class="relative" id="wrap-tao-phieu">
+                        <button onclick="toggle_dropdown_tao_phieu(event)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl flex items-center space-x-1.5 cursor-pointer transition">
+                            <i class="fa-solid fa-file-circle-plus"></i><span>Tạo phiếu</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] ml-1 opacity-80"></i>
+                        </button>
+                        <div id="dropdown-tao-phieu" class="hidden absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl shadow-2xl z-40 overflow-hidden">
+                            <div class="px-4 py-2 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black uppercase text-gray-400 dark:text-slate-500 tracking-wider">Thao tác hàng loạt qua Excel</div>
+                            <button onclick="tai_mau_excel_nhap_kho()" class="w-full flex items-center space-x-3 px-4 py-2.5 text-left text-xs font-bold text-gray-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition cursor-pointer">
+                                <i class="fa-solid fa-file-arrow-down text-emerald-600 w-4 text-center"></i>
+                                <span>Mẫu Excel Nhập kho</span>
+                            </button>
+                            <button onclick="tai_mau_excel_xuat_kho()" class="w-full flex items-center space-x-3 px-4 py-2.5 text-left text-xs font-bold text-gray-700 dark:text-slate-200 hover:bg-red-50 dark:hover:bg-red-950/30 transition cursor-pointer">
+                                <i class="fa-solid fa-file-arrow-down text-red-600 w-4 text-center"></i>
+                                <span>Mẫu Excel Xuất kho</span>
+                            </button>
+                            <div class="border-t border-gray-100 dark:border-slate-800"></div>
+                            <button onclick="chon_file_nhap_kho()" class="w-full flex items-center space-x-3 px-4 py-2.5 text-left text-xs font-bold text-gray-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition cursor-pointer">
+                                <i class="fa-solid fa-file-arrow-up text-emerald-600 w-4 text-center"></i>
+                                <span>Nhập kho từ file Excel</span>
+                            </button>
+                            <button onclick="chon_file_xuat_kho()" class="w-full flex items-center space-x-3 px-4 py-2.5 text-left text-xs font-bold text-gray-700 dark:text-slate-200 hover:bg-red-50 dark:hover:bg-red-950/30 transition cursor-pointer">
+                                <i class="fa-solid fa-file-arrow-up text-red-600 w-4 text-center"></i>
+                                <span>Xuất kho từ file Excel</span>
+                            </button>
+                        </div>
+                        <input type="file" id="input-file-nhap-kho" accept=".xlsx,.xls" onchange="xu_ly_upload_nhap_kho(event)" class="hidden">
+                        <input type="file" id="input-file-xuat-kho" accept=".xlsx,.xls" onchange="xu_ly_upload_xuat_kho(event)" class="hidden">
+                    </div>
+                    <button onclick="xu_ly_xuat_bao_cao()" class="bg-gray-100 hover:bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-200 px-3 py-2 rounded-xl border dark:border-slate-600 cursor-pointer transition">
+                        <i class="fa-solid fa-file-excel mr-1"></i>Xuất báo cáo
+                    </button>
+                </div>
+
+                <div id="modal-nhap-kho" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 transition-all">
+
+                        <div class="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
+                            <div class="flex items-center space-x-2 text-emerald-600 dark:text-emerald-400">
+                                <i class="fa-solid fa-download text-lg"></i>
+                                <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wide">Lập Phiếu Nhập Kho Vật Tư</h3>
+                            </div>
+                            <button type="button" onclick="dong_modal_nhap_kho()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors cursor-pointer">
+                                <i class="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
+
+                        <form onsubmit="xu_ly_gui_phieu_nhap_kho(event)" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-400 uppercase">Mã vật tư (*)</label>
+                                    <input type="text" list="goi-y-ma-vt" id="nhap-ma-vat-tu" required class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 mt-1 focus:outline-none">
+                                    <datalist id="goi-y-ma-vt"></datalist>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-400 uppercase">Số lượng nhập (*)</label>
+                                    <input type="number" id="nhap-so-luong" required class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 mt-1 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-400 uppercase">Giá nhập (VND)</label>
+                                    <input type="number" id="nhap-gia-vattu" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 mt-1 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-400 uppercase">Số lô (LOT)</label>
+                                    <input type="text" id="nhap-so-lo" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 mt-1 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-400 uppercase">Hạn sử dụng</label>
+                                    <input type="date" id="nhap-han-dung" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 mt-1 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-400 uppercase">Mã kho</label>
+                                    <input type="text" list="goi-y-ma-kho" id="nhap-ma-kho" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 mt-1 focus:outline-none">
+                                    <datalist id="goi-y-ma-kho"></datalist>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-400 uppercase">Nhà cung cấp</label>
+                                    <input type="text" list="goi-y-ncc-quan-ly" id="nhap-ncc" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 mt-1 focus:outline-none">
+                                    <datalist id="goi-y-ncc-quan-ly"></datalist>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-400 uppercase">Ngày nhập kho (*)</label>
+                                    <input type="datetime-local" id="nhap-ngay-nhap" required class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 mt-1 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition mt-2">
+                                XÁC NHẬN NHẬP KHO
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+
+                <div id="modal-xuat-kho" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                    <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl transition-colors duration-300">
+
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-red-600 dark:text-red-500 uppercase">Lập phiếu xuất kho</h3>
+                            <button onclick="dong_modal_kho('xuat')" class="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors text-2xl z-50 relative cursor-pointer">
+                                &times;
+                            </button>
+                        </div>
+
+                        <form onsubmit="xu_ly_gui_phieu_xuat_kho(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Mã vật tư (*)</label>
+                                <input type="text" list="goi-y-xuat-ma" id="xuat-ma-vat-tu" autocomplete="off" required placeholder="Nhập hoặc chọn mã..."
+                                       class="w-full p-3 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-gray-900 dark:text-white mt-1 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                                <datalist id="goi-y-xuat-ma"></datalist>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Tên vật tư (*)</label>
+                                <input type="text" list="goi-y-xuat-ten" id="xuat-ten-vat-tu" autocomplete="off" required placeholder="Nhập hoặc chọn tên..."
+                                       class="w-full p-3 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-gray-900 dark:text-white mt-1 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                                <datalist id="goi-y-xuat-ten"></datalist>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Số lượng xuất (*)</label>
+                                    <input type="number" id="xuat-so-luong" required placeholder="0"
+                                           class="w-full p-3 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-gray-900 dark:text-white mt-1 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Khoa/Phòng nhận (*)</label>
+                                    <input type="text" list="goi-y-xuat-khoa" id="xuat-khoa-phong" required placeholder="Chọn khoa phòng..."
+                                           class="w-full p-3 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-gray-900 dark:text-white mt-1 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                                    <datalist id="goi-y-xuat-khoa"></datalist>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl mt-4 transition-all shadow-lg shadow-red-600/20">
+                                XÁC NHẬN XUẤT KHO
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+                <div id="modal-xuat-bao-cao" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl transition-all">
+
+                        <div class="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3 mb-4">
+                            <div class="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
+                                <i class="fa-solid fa-file-excel text-lg"></i>
+                                <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wide">Xuất Báo Cáo Kì</h3>
+                            </div>
+                            <button type="button" onclick="dong_modal_bao_cao()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors cursor-pointer">
+                                <i class="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
+
+                        <form onsubmit="thuc_thi_xuat_excel(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-400 uppercase">Từ ngày (*)</label>
+                                <input type="date" id="bao-cao-tu-ngay" required class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 mt-1 focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-400 uppercase">Đến ngày (*)</label>
+                                <input type="date" id="bao-cao-den-ngay" required class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 mt-1 focus:outline-none">
+                            </div>
+
+                            <button type="submit" id="btn-xac-nhan-xuat" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition mt-2 cursor-pointer flex items-center justify-center">
+                                <i class="fa-solid fa-download mr-2"></i> Trích xuất Excel
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden transition-colors">
+                <table class="w-full text-xs border-collapse text-left">
+                    <thead class="bg-gray-50 dark:bg-slate-800 text-gray-400 font-bold uppercase tracking-wider border-b border-gray-100 dark:border-slate-700">
+                    <tr>
+                        <th class="p-3 w-10 text-center"><input type="checkbox" class="rounded border-gray-300"></th>
+                        <th class="p-3">Mã vật tư</th>
+                        <th class="p-3">Tên vật tư</th>
+                        <th class="p-3">Nhóm</th>
+                        <th class="p-3">Đơn vị</th>
+                        <th class="p-3">Giá nhập</th>
+                        <th class="p-3">Hãng</th>
+                        <th class="p-3">LOT</th>
+                        <th class="p-3 text-center">Hạn sử dụng</th>
+                        <th class="p-3 text-center">Tồn kho</th>
+                        <th class="p-3 text-center">Min</th>
+                        <th class="p-3 text-center">Trạng thái</th>
+                        <th class="p-3 text-right w-24">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody id="bang-vattu-body" class="divide-y divide-gray-100 dark:divide-slate-700 text-gray-700 dark:text-slate-300 font-medium">
+                    </tbody>
+                </table>
+                <div class="flex flex-col sm:flex-row items-center justify-between border-t border-gray-100 dark:border-slate-700/50 px-4 py-4 sm:px-6 bg-white dark:bg-[#1e293b] text-xs font-semibold transition-colors">
+                    <div class="mb-3 sm:mb-0">
+                        <p class="text-gray-500 dark:text-gray-400 font-medium" id="thong-tin-phan-trang-vattu">
+                            Đang tải chỉ số phân trang vật tư...
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm bg-white dark:bg-slate-800" aria-label="Pagination" id="nut-phan-trang-vattu">
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <div id="section-thong-bao" class="space-y-6 p-6">
+                <div class="grid grid-cols-12 gap-6">
+                    <div class="col-span-4 bg-white dark:bg-[#1e293b] p-6 rounded-3xl border border-gray-200 dark:border-slate-700 shadow-xl transition-colors duration-300">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-extrabold text-gray-800 dark:text-gray-200 uppercase tracking-wide">Cần xử lý ngay</h3>
+                        </div>
+                        <div id="danh-sach-canh-bao" class="space-y-4"></div>
+                    </div>
+
+                    <div class="col-span-8 bg-white dark:bg-[#1e293b] p-6 rounded-3xl border border-gray-200 dark:border-slate-700 shadow-xl transition-colors duration-300">
+                        <h3 class="text-xl font-extrabold text-gray-800 dark:text-gray-200 uppercase tracking-wide mb-6">Top vật tư tiêu thụ mạnh (1 tháng)</h3>
+
+                        <div class="grid grid-cols-12 px-6 py-3 border-b border-gray-200 dark:border-slate-700 text-sm font-extrabold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                            <div class="col-span-1">STT</div>
+                            <div class="col-span-5">Vật tư & Mã</div>
+                            <div class="col-span-3">Kho lưu trữ</div>
+                            <div class="col-span-3 text-right">Số lượng xuất</div>
+                        </div>
+                        <div id="danh-sach-top" class="space-y-2 p-4"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-center items-center py-6">
+                <div class="bg-white dark:bg-[#1e293b] px-6 py-3 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-xl flex items-center space-x-3 transition-colors duration-300">
+                    <i class="fa-solid fa-calendar-days text-blue-500 dark:text-blue-400 text-lg"></i>
+                    <span id="thoi-gian-he-thong" class="text-2xl font-black text-gray-800 dark:text-white tracking-tight"></span>
+                </div>
+            </div>
+
+            <!-- ================================================================ -->
+            <!-- QUẢN LÝ LÔ VẬT TƯ (Supply Batch Management)                        -->
+            <!-- ================================================================ -->
+            <div class="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm transition-colors">
+                <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-gray-100 dark:border-slate-800">
+                    <div class="flex items-center space-x-3">
+                        <span class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 flex items-center justify-center">
+                            <i class="fa-solid fa-boxes-stacked text-blue-600 text-base"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wide">Quản lý Lô vật tư</h3>
+                            <p class="text-[11px] text-gray-500 dark:text-slate-400 font-medium">Danh sách toàn bộ lô đã nhập kho — ưu tiên lô hết hạn / sắp hết hạn</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input id="loc-lo-vt" oninput="loc_bang_lo_vat_tu()" type="text" placeholder="Lọc theo mã vật tư, tên, số lô..."
+                               class="px-3 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[240px]">
+                        <button onclick="loadSupplyBatchesGrid()"
+                                class="p-2 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300 rounded-xl border border-gray-200 dark:border-slate-700 transition cursor-pointer" title="Làm mới">
+                            <i class="fa-solid fa-arrows-rotate text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-gray-50 dark:bg-slate-900/60 text-[10px] font-black uppercase text-gray-500 dark:text-slate-500 tracking-wider">
+                            <tr>
+                                <th class="p-3 pl-6">Mã vật tư</th>
+                                <th class="p-3">Tên vật tư</th>
+                                <th class="p-3">Số lô sản xuất</th>
+                                <th class="p-3">Hạn sử dụng</th>
+                                <th class="p-3 text-center">Trạng thái</th>
+                                <th class="p-3 text-right">Số lượng nhập</th>
+                                <th class="p-3 text-right">Giá nhập</th>
+                                <th class="p-3">Mã kho</th>
+                                <th class="p-3">Nhà cung cấp</th>
+                                <th class="p-3 pr-6">Ngày nhập</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bang-lo-vattu-body" class="divide-y divide-gray-100 dark:divide-slate-800 font-medium text-gray-700 dark:text-slate-300">
+                            <tr><td colspan="10" class="p-6 text-center text-gray-400 dark:text-slate-500 italic">Đang tải danh sách lô...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-6 py-3 border-t border-gray-100 dark:border-slate-800 text-[10px] text-gray-400 dark:text-slate-500 font-semibold flex flex-wrap gap-4 items-center">
+                    <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-red-500"></span><span>Đã hết hạn</span></span>
+                    <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-orange-500"></span><span>Sắp hết hạn (≤ 30 ngày)</span></span>
+                    <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Còn hạn</span></span>
+                    <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-gray-400"></span><span>Không rõ hạn dùng</span></span>
+                    <span id="tong-so-lo-hien-thi" class="ml-auto text-gray-500 dark:text-slate-400 font-bold"></span>
+                </div>
+
+                <!-- ===== PAGINATION ENGINE — Quản lý Lô vật tư (client-side, 10 rows/page) ===== -->
+                <div class="px-6 py-4 border-t border-gray-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <p id="thong-tin-phan-trang-lo-vt" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        Đang tải phân trang...
+                    </p>
+                    <nav id="nut-phan-trang-lo-vt" class="isolate inline-flex -space-x-px rounded-xl shadow-sm bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 overflow-hidden"
+                         aria-label="Điều hướng trang lô vật tư">
+                        <!-- Buttons injected by ve_thanh_dieu_huong_lo_vat_tu() -->
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-tab-tieu-hao" class="hidden space-y-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="tb-title text-3xl font-black tracking-tight">Vật tư tiêu hao thông minh</h1>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 font-medium mt-3">Quản lý hạn dùng FEFO chuyên sâu, chuẩn hóa mã vạch và tối ưu hóa cấp phát</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 stagger">
+                <div class="tb-kpi tb-kpi--info kpi-shine">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-extrabold text-gray-500 dark:text-gray-400 uppercase">Tổng vật tư tiêu hao</p>
+                        <span class="tb-kpi__icon bg-blue-50 dark:bg-blue-950/40">
+                            <i class="fa-solid fa-boxes-stacked text-blue-600 text-base"></i>
+                        </span>
+                    </div>
+                    <h3 id="kpi-tong" class="tb-kpi__value text-3xl font-black text-gray-900 dark:text-white mt-1">0 <span class="text-sm font-bold text-gray-400 dark:text-gray-500">SKU</span></h3>
+                </div>
+
+                <div class="tb-kpi tb-kpi--warning kpi-shine">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-extrabold text-gray-500 dark:text-gray-400 uppercase">Sắp hết hạn (≤ 30 ngày)</p>
+                        <span class="tb-kpi__icon bg-amber-50 dark:bg-amber-950/40">
+                            <i class="fa-solid fa-hourglass-half text-amber-600 text-base"></i>
+                        </span>
+                    </div>
+                    <h3 id="kpi-sap-het" class="tb-kpi__value text-3xl font-black text-amber-600 dark:text-amber-500 mt-1">0 <span class="text-sm font-bold text-gray-400 dark:text-gray-500">SKU</span></h3>
+                </div>
+
+                <div class="tb-kpi tb-kpi--success kpi-shine">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-extrabold text-gray-500 dark:text-gray-400 uppercase">Tồn kho thấp (≤ định mức)</p>
+                        <span class="tb-kpi__icon bg-emerald-50 dark:bg-emerald-950/40">
+                            <i class="fa-solid fa-layer-group text-emerald-600 text-base"></i>
+                        </span>
+                    </div>
+                    <h3 id="kpi-ton-thap" class="tb-kpi__value text-3xl font-black text-emerald-600 dark:text-emerald-500 mt-1">0 <span class="text-sm font-bold text-gray-400 dark:text-gray-500">SKU</span></h3>
+                </div>
+
+                <div class="tb-kpi tb-kpi--danger kpi-shine">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-extrabold text-gray-500 dark:text-gray-400 uppercase">Hàng hết hạn</p>
+                        <span class="tb-kpi__icon bg-rose-50 dark:bg-rose-950/40">
+                            <i class="fa-solid fa-fire text-rose-600 text-base"></i>
+                        </span>
+                    </div>
+                    <h3 id="kpi-het-han" class="tb-kpi__value text-3xl font-black text-rose-600 dark:text-rose-400 mt-1">0 <span class="text-sm font-bold text-gray-400 dark:text-gray-500">SKU</span></h3>
+                </div>
+
+                <div class="tb-kpi tb-kpi--asset kpi-shine">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-extrabold text-gray-500 dark:text-gray-400 uppercase">Lô cần kiểm soát</p>
+                        <span class="tb-kpi__icon bg-purple-50 dark:bg-purple-950/40">
+                            <i class="fa-solid fa-clipboard-check text-purple-600 text-base"></i>
+                        </span>
+                    </div>
+                    <h3 id="kpi-kiem-soat" class="tb-kpi__value text-3xl font-black text-purple-600 dark:text-purple-400 mt-1">0 <span class="text-sm font-bold text-gray-400 dark:text-gray-500">SKU</span></h3>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-[#1e293b] p-4 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-4 text-xs font-semibold text-gray-600 dark:text-slate-300 items-end transition-colors">
+
+                <div class="col-span-2 relative">
+                    <label class="block text-gray-400 mb-1">Nhà cung cấp</label>
+                    <input type="text" id="filter-ncc" oninput="autocomplete_ncc(this.value); dong_bo_danh_sach_tieu_hao();" onfocus="autocomplete_ncc(this.value)" class="w-full p-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-800 dark:text-white font-bold" placeholder="🔍 Gõ tên NCC...">
+                    <div id="popup-goi-y-ncc" class="hidden absolute left-0 right-0 top-full mt-1 bg-white dark:bg-[#1e293b] border border-gray-200 dark:border-slate-700 rounded-xl shadow-2xl z-50 max-h-52 overflow-y-auto divide-y divide-gray-100 dark:divide-slate-800 text-xs"></div>
+                </div>
+
+                <div class="col-span-4">
+                    <label class="block text-gray-400 mb-1">Khoảng thời gian (Hạn dùng)</label>
+                    <div class="flex items-center space-x-2">
+                        <input type="date" id="filter-tu-ngay" onchange="dong_bo_danh_sach_tieu_hao()" class="w-full p-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl outline-none text-gray-800 dark:text-white font-bold">
+                        <span class="text-gray-400">-</span>
+                        <input type="date" id="filter-den-ngay" onchange="dong_bo_danh_sach_tieu_hao()" class="w-full p-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl outline-none text-gray-800 dark:text-white font-bold">
+                    </div>
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-gray-400 mb-1">Tình trạng kho (FEFO)</label>
+                    <select id="filter-tinh-trang-kho" onchange="dong_bo_danh_sach_tieu_hao()" class="w-full p-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-800 dark:text-white font-bold">
+                        <option value="">Tất cả</option>
+                        <option value="binh_thuong">Bình thường</option>
+                        <option value="duoi_dinh_muc">Dưới định mức</option>
+                        <option value="het_hang">Hết hàng</option>
+                    </select>
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-gray-400 mb-1">Trạng thái</label>
+                    <select id="filter-trang-thai" onchange="dong_bo_danh_sach_tieu_hao()" class="w-full p-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-800 dark:text-white font-bold">
+                        <option value="">Tất cả</option>
+                        <option value="sap_het">Sắp hết hạn (≤ 30 ngày)</option>
+                        <option value="het_han">Đã hết hạn</option>
+                        <option value="an_toan">An toàn</option>
+                    </select>
+                </div>
+
+                <div class="col-span-2">
+                    <button onclick="dat_lai_bo_loc_tieu_hao()" class="w-full p-2.5 bg-gray-200 hover:bg-gray-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 font-bold rounded-xl transition flex items-center justify-center space-x-2 h-full cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Đặt lại</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tb-table overflow-hidden">
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead class="border-b border-gray-100 dark:border-slate-700">
+                        <tr>
+                            <th class="p-3">Mã vật tư</th>
+                            <th class="p-3">Tên vật tư</th>
+                            <th class="p-3">Nhóm</th>
+                            <th class="p-3">LOT</th>
+                            <th class="p-3 text-center">Hạn sử dụng</th>
+                            <th class="p-3">Nhà cung cấp</th>
+                            <th class="p-3 text-center">Tồn kho</th>
+                            <th class="p-3 text-center">Min</th>
+                            <th class="p-3 text-center">FEFO</th>
+                            <th class="p-3">Barcode</th>
+                            <th class="p-3 text-center">Trạng thái</th>
+                            <th class="p-3 text-right">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody id="bang-vattu-tieu-hao-body" class="divide-y divide-gray-100 dark:divide-slate-700 font-medium text-slate-700 dark:text-slate-200">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between border-t border-gray-100 dark:border-slate-700/50 px-4 py-4 sm:px-6">
+                    <div class="mb-3 sm:mb-0">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 font-medium" id="thong-tin-phan-trang-tieu-hao"></p>
+                    </div>
+
+                    <div>
+                        <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm bg-white dark:bg-slate-800" aria-label="Pagination" id="nut-phan-trang-tieu-hao"></nav>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="h-10 bg-white border-t border-gray-200/50 dark:bg-[#1e293b] dark:border-slate-700 px-8 flex items-center justify-between text-[11px] text-gray-400 dark:text-slate-400 font-semibold transition-colors duration-200">
+        <span>© 2026 Hospital Biomedical ERP. Bảo lưu mọi quyền.</span>
+        <span>Phiên bản hệ thống 2.3.1</span>
+    </footer>
+</div>
+
+<div id="modal-xem-vattu" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100]">
+    <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl transition-all">
+        <div class="flex justify-between items-center mb-6 border-b border-gray-100 dark:border-slate-800 pb-4">
+            <h3 class="text-sm font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest"><i class="fa-solid fa-circle-info mr-2"></i>Hồ sơ vật tư</h3>
+            <button onclick="document.getElementById('modal-xem-vattu').classList.add('hidden')" class="text-gray-400 hover:text-red-500 transition-colors text-xl">&times;</button>
+        </div>
+        <div id="vung-xem-chi-tiet" class="grid grid-cols-2 gap-x-8 gap-y-5 text-xs text-gray-600 dark:text-gray-300">
+        </div>
+    </div>
+</div>
+
+<div id="modal-sua-vattu" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100]">
+    <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div class="flex justify-between items-center mb-6 border-b border-gray-100 dark:border-slate-800 pb-4">
+            <h3 class="text-sm font-bold text-amber-600 dark:text-amber-500 uppercase tracking-widest"><i class="fa-solid fa-pen-to-square mr-2"></i>Cập nhật vật tư</h3>
+            <button onclick="document.getElementById('modal-sua-vattu').classList.add('hidden')" class="text-gray-400 hover:text-red-500 transition-colors text-xl">&times;</button>
+        </div>
+
+        <form onsubmit="xu_ly_luu_sua_vattu(event)" class="space-y-5">
+            <input type="hidden" id="edit-id">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Mã vật tư</label><input type="text" id="edit-ma" readonly class="w-full p-2.5 bg-gray-100 dark:bg-slate-800 border dark:border-slate-700 rounded-xl text-xs font-bold text-gray-500 cursor-not-allowed mt-1"></div>
+                <div class="md:col-span-2"><label class="block text-[10px] font-bold text-gray-400 uppercase">Tên vật tư (*)</label><input type="text" id="edit-ten" required class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none focus:ring-1 focus:ring-amber-500"></div>
+
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Nhóm</label><input type="text" id="edit-nhom" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Đơn vị tính</label><input type="text" id="edit-dvt" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Hãng sản xuất</label><input type="text" id="edit-hang" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Giá nhập</label><input type="number" id="edit-gia" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Số lượng tồn</label><input type="number" id="edit-ton" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Mức tối thiểu</label><input type="number" id="edit-min" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Mã Kho</label><input type="text" id="edit-kho" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Số LOT</label><input type="text" id="edit-lot" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Hạn sử dụng</label><input type="date" id="edit-hsd" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+
+                <div class="md:col-span-2"><label class="block text-[10px] font-bold text-gray-400 uppercase">Nhà cung cấp</label><input type="text" id="edit-ncc" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+                <div><label class="block text-[10px] font-bold text-gray-400 uppercase">Mã RFID / Chip</label><input type="text" id="edit-rfid" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs dark:text-white mt-1 outline-none"></div>
+            </div>
+
+            <button type="submit" class="w-full py-4 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-amber-500/20 uppercase text-xs">Lưu cập nhật vật tư</button>
+        </form>
+    </div>
+</div>
+
+
+<script>
+    // ĐÃ SỬA: Logic điều phối chuyển đổi Tab con nội bộ SPA sạch lỗi cú pháp
+    function switchSubTab(tabName) {
+        const tabs = ['quan-ly', 'tieu-hao'];
+
+        tabs.forEach(t => {
+            document.getElementById('content-tab-' + t).classList.add('hidden');
+
+            const btn = document.getElementById('btn-sub-' + t);
+            btn.className = "w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800/40 hover:text-white flex items-center justify-between transition cursor-pointer";
+
+            document.getElementById('dot-sub-' + t).classList.add('hidden');
+        });
+
+        document.getElementById('content-tab-' + tabName).classList.remove('hidden');
+
+        const activeBtn = document.getElementById('btn-sub-' + tabName);
+        activeBtn.className = "w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0064e0] text-white flex items-center justify-between transition cursor-pointer shadow-md shadow-blue-500/10";
+
+        // Hiển thị dấu chấm tròn Active cho tab con
+        document.getElementById('dot-sub-' + tabName).classList.remove('hidden');
+
+        if (tabName === 'tieu-hao') {
+            dong_bo_danh_sach_tieu_hao();
+        }
+    }
+
+    // KHỐI BỔ SUNG: Xử lý đóng mở cụm lớn Menu Quản lý kho dạng Dropdown
+    function toggleStorageMenu() {
+        const dropdown = document.getElementById('storage-dropdown');
+        const arrow = document.getElementById('storage-arrow');
+        dropdown.classList.toggle('hidden');
+        arrow.classList.toggle('rotate-180');
+    }
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Cơ chế ép nạp an toàn: Tự bốc dữ liệu từ bộ nhớ localStorage và điền ra nút bấm ngoài
+        const userRaw = localStorage.getItem('erp_user');
+        if (userRaw) {
+            try {
+                const userObj = JSON.parse(userRaw);
+
+                // 1. Điền họ tên và chức vụ ra nút bấm phía ngoài Header
+                const elNameBtn = document.getElementById('header-user-name-btn');
+                const elRoleBtn = document.getElementById('header-user-role-btn');
+                const elAvatarBtn = document.getElementById('header-avatar-btn');
+
+                if (elNameBtn) elNameBtn.innerText = userObj.ho_ten;
+                if (elRoleBtn) elRoleBtn.innerText = userObj.chuc_vu;
+
+                // 2. Thuật toán xử lý chữ viết tắt cho nút bấm ngoài (Tránh lỗi chính tả ký tự)
+                if (userObj.ho_ten) {
+                    const mangTu = userObj.ho_ten.trim().split(/\s+/);
+                    let chuVietTat = '';
+                    if (mangTu.length >= 2) {
+                        chuVietTat = mangTu[0].charAt(0) + mangTu[mangTu.length - 1].charAt(0);
+                    } else if (mangTu.length === 1) {
+                        chuVietTat = mangTu[0].substring(0, 2);
+                    }
+
+                    const initialsChuan = chuVietTat.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+                    if (elAvatarBtn) elAvatarBtn.innerText = initialsChuan;
+                }
+            } catch (err) {
+                console.error("Lỗi ép nạp dữ liệu tài khoản trang con:", err);
+            }
+        }
+    });
+</script>
+<!-- ===== LIVE BREAKING-NEWS TICKER (fixed bottom, global) ===== -->
+<div class="ticker-bar" data-scope="vattu" role="marquee" aria-live="polite" aria-label="Dòng cảnh báo thời sự — vật tư">
+    <span class="ticker-label">
+        <span class="ticker-label-dot"></span>
+        LIVE
+    </span>
+    <div class="ticker-viewport">
+        <div class="ticker-track">
+            <span class="ticker-item tone-info"><strong>[⏳ ĐANG KHỞI TẠO]</strong> Đang tải nguồn cảnh báo trực tuyến...</span>
+        </div>
+    </div>
+</div>
+
+<!-- ===== APPLICATION SCRIPTS ===== -->
+<script src="../js/config.js"></script>
+<script src="../js/vattu.js"></script>
+<script src="../js/vattu_tieuhao.js"></script>
+<script src="../js/ticker.js"></script>
+<script src="../theme.js"></script>
+<script src="../js/auth.js"></script>
+</body>
+</html>

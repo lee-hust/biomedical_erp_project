@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Giấy Chứng Nhận Kiểm Định Thiết Bị Y Tế - Vinacontrol</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Times New Roman', 'Times', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @page {
+            size: A4;
+            margin: 0;
+        }
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                background-color: #fff;
+            }
+            .page-break {
+                clear: both;
+                page-break-after: always;
+                break-after: page;
+            }
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #f3f4f6;
+        }
+        .a4-page {
+            width: 210mm;
+            height: 297mm;
+            margin: 0 auto;
+            background-color: #fff;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            position: relative;
+        }
+        /* Viền khung màu xanh lá cây bao quanh toàn bộ lề theo đúng mẫu gốc Vinacontrol */
+        .border-green-framework {
+            border: 3px solid #16a34a;
+        }
+    </style>
+</head>
+<body class="py-8 print:py-0">
+
+<!-- =========================================================================
+    TRANG 1: HỒ SƠ CHỨNG NHẬN (CẤU TRÚC ĐÃ ĐƯỢC CĂN NGANG HÀNG ĐỒNG BỘ 100%)
+========================================================================= -->
+<div class="a4-page p-[12mm] flex flex-col justify-between page-break">
+    <div class="border-green-framework p-8 h-full flex flex-col justify-between relative">
+
+        <!-- ĐẦU TRANG: ĐƠN VỊ KIỂM ĐỊNH & QUỐC HIỆU -->
+        <div class="flex justify-between items-start">
+            <div class="w-[55%] text-center space-y-0.5">
+                <p class="text-gray-900 font-bold text-[13px] uppercase tracking-wide">CÔNG TY CP CHỨNG NHẬN VÀ KIỂM ĐỊNH VINACONTROL</p>
+                <p class="text-[11px] font-medium text-gray-600">54 Trần Nhân Tông, quận Hai Bà Trưng, thành phố Hà Nội</p>
+                <p class="text-[10px] font-mono text-gray-400">Tel: 1800.6083 - www.vnce.vn</p>
+            </div>
+            <div class="w-[45%] text-center space-y-0.5 uppercase tracking-wider">
+                <p class="text-[12px] font-bold text-gray-900">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+                <p class="text-[11px] font-bold text-gray-700 normal-case italic">Độc lập – Tự do – Hạnh phúc</p>
+                <p class="text-xs font-normal text-gray-400 -mt-1">-------------------</p>
+            </div>
+        </div>
+
+        <!-- TIÊU ĐỀ -->
+        <div class="text-center my-2 space-y-0.5">
+            <h1 class="text-xl font-black uppercase tracking-wider text-gray-900">GIẤY CHỨNG NHẬN</h1>
+            <h2 class="text-[11px] font-extrabold uppercase tracking-widest text-gray-400 italic">CERTIFICATE OF VERIFICATION</h2>
+            <div class="pt-2 space-y-0.5">
+                <p class="text-[12px] font-black uppercase text-blue-900 tracking-wide">KIỂM ĐỊNH AN TOÀN VÀ TÍNH NĂNG KỸ THUẬT THIẾT BỊ Y TẾ</p>
+            </div>
+            <p class="text-xs font-bold text-gray-800 pt-1">Số (No): <span class="font-mono font-black text-red-600 tracking-wide">{{so_phieu_kiem_dinh}}</span></p>
+        </div>
+
+        <!-- KHỐI BIỂU MẪU DỮ LIỆU ĐÃ ĐƯỢC CHUYỂN ĐỔI SANG PHƯƠNG NGANG HÀNG -->
+        <div class="space-y-3.5 text-[13px] flex-grow px-2 pt-4">
+
+            <!-- 1. Tên thiết bị -->
+            <div class="flex items-start">
+                <div class="w-[180px] shrink-0">
+                    <div class="text-gray-950 font-bold">Tên thiết bị:</div>
+                    <div class="text-gray-500 italic text-[11px] leading-none">Name of Device:</div>
+                </div>
+                <div class="text-gray-900 font-black text-sm uppercase tracking-wide pt-0.5">{{TEN_THIET_BI}}</div>
+            </div>
+
+            <!-- 2. Chủng loại & Số máy (Chia 2 cột ngang) -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="flex items-start">
+                    <div class="w-[110px] shrink-0">
+                        <div class="text-gray-950 font-bold">Chủng loại:</div>
+                        <div class="text-gray-500 italic text-[11px] leading-none">Model:</div>
+                    </div>
+                    <div class="text-gray-900 font-mono font-bold pt-0.5 uppercase">{{MODEL}}</div>
+                </div>
+                <div class="flex items-start">
+                    <div class="w-[100px] shrink-0">
+                        <div class="text-gray-950 font-bold">Số máy:</div>
+                        <div class="text-gray-500 italic text-[11px] leading-none">Serial No:</div>
+                    </div>
+                    <div class="text-red-600 font-mono font-black pt-0.5 tracking-wider">{{serial_number}}</div>
+                </div>
+            </div>
+
+            <!-- 3. Hãng SX & Nước SX (Chia 2 cột ngang) -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="flex items-start">
+                    <div class="w-[110px] shrink-0">
+                        <div class="text-gray-950 font-bold">Hãng sản xuất:</div>
+                        <div class="text-gray-500 italic text-[11px] leading-none">Manufacturer:</div>
+                    </div>
+                    <div class="text-gray-900 font-bold pt-0.5">{{hang_san_xuat}}</div>
+                </div>
+                <div class="flex items-start">
+                    <div class="w-[100px] shrink-0">
+                        <div class="text-gray-950 font-bold">Nước sản xuất:</div>
+                        <div class="text-gray-400 italic text-[11px] leading-none">Country of Mfr:</div>
+                    </div>
+                    <div class="text-gray-800 font-medium pt-0.5">{{nuoc_san_xuat}}</div>
+                </div>
+            </div>
+
+            <!-- 4. Đặc trưng kỹ thuật -->
+            <div class="flex items-start">
+                <div class="w-[180px] shrink-0">
+                    <div class="text-gray-950 font-bold">Đặc trưng kỹ thuật</div>
+                    <div class="text-gray-500 italic text-[11px] leading-none">Specificaton:</div>
+                </div>
+                <div class="flex-1 font-mono text-xs text-gray-700 leading-relaxed whitespace-pre-line pt-0.5">{{dac_trung_ky_thuat}}</div>
+            </div>
+
+            <!-- 5. Cơ sở y tế sử dụng -->
+            <div class="flex items-start">
+                <div class="w-[180px] shrink-0">
+                    <div class="text-gray-950 font-bold">Cơ sở y tế sử dụng thiết bị:</div>
+                    <div class="text-gray-500 italic text-[11px] leading-none">Medical facilities use equipment:</div>
+                </div>
+                <div class="text-gray-900 font-black uppercase tracking-wide pt-1 flex-1">{{co_so_y_te}}</div>
+            </div>
+
+            <!-- 6. Khoa phòng sử dụng -->
+            <div class="flex items-start">
+                <div class="w-[180px] shrink-0">
+                    <div class="text-gray-950 font-bold">Khoa, phòng sử dụng thiết bị</div>
+                    <div class="text-gray-500 italic text-[11px] leading-none">Faculty, room using equipment:</div>
+                </div>
+                <div class="text-gray-900 font-bold uppercase pt-1 flex-1">{{ten_khoa}}</div>
+            </div>
+
+            <!-- 7. Tình trạng thiết bị -->
+            <div class="flex items-start">
+                <div class="w-[180px] shrink-0">
+                    <div class="text-gray-950 font-bold">Tình trạng thiết bị:</div>
+                    <div class="text-gray-500 italic text-[11px] leading-none">Device status:</div>
+                </div>
+                <div class="text-gray-800 font-semibold pt-0.5 flex-1">{{tinh_trang_thiet_bi}}</div>
+            </div>
+
+            <!-- 8. Số tem kiểm định -->
+            <div class="flex items-start">
+                <div class="w-[180px] shrink-0">
+                    <div class="text-gray-950 font-bold">Số tem kiểm định:</div>
+                    <div class="text-gray-500 italic text-[11px] leading-none">Number of inspection stamp:</div>
+                </div>
+                <div class="text-gray-900 font-mono font-bold pt-0.5 flex-1">{{so_tem_kiem_dinh}}</div>
+            </div>
+
+            <!-- 9. Hiệu lực đến ngày -->
+            <div class="flex items-start">
+                <div class="w-[180px] shrink-0">
+                    <div class="text-gray-950 font-bold">Hiệu lực đến ngày:</div>
+                    <div class="text-gray-500 italic text-[11px] leading-none">Valid to date:</div>
+                </div>
+                <div class="text-gray-900 font-mono font-black text-sm tracking-wide pt-0.5 flex-1">{{ngay_het_han_kiem_dinh}}</div>
+            </div>
+
+            <!-- 10. Kết luận kèm check-box tĩnh bên phải -->
+            <div class="flex items-start">
+                <div class="w-[180px] shrink-0">
+                    <div class="text-gray-950 font-bold">Kết luận:</div>
+                    <div class="text-gray-500 italic text-[11px] leading-none">Conclusion:</div>
+                </div>
+                <div class="flex space-x-12 font-bold text-xs pt-1 flex-1">
+                    <label class="flex items-center space-x-2">
+                        <span>Đạt/Pass:</span>
+                        <span class="font-mono text-gray-900 font-bold text-sm">{{checked_dat}}</span>
+                    </label>
+                    <label class="flex items-center space-x-2">
+                        <span>Không đạt/Fail:</span>
+                        <span class="font-mono text-gray-900 font-bold text-sm">{{checked_khong_dat}}</span>
+                    </label>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CHÂN TRANG TRANG 1 -->
+        <div class="flex justify-between items-end text-center mt-2 px-2">
+            <div class="w-[45%] text-[10px] text-gray-400 italic text-left leading-tight">
+                (*) Với điều kiện tôn trọng các quy định về sử dụng và bảo quản.<br>
+                <span class="normal-case font-normal text-[9px]">(With respectfulness of rules of use and maintenance)</span>
+            </div>
+            <div class="w-[50%] space-y-1 text-xs font-medium">
+                <p class="italic text-gray-800">Hà Nội, ngày {{ngay_ky}} tháng {{thang_ky}} năm {{nam_ky}}</p>
+                <p class="font-black uppercase text-[11px] text-gray-900">Giám đốc / <span class="normal-case italic font-bold text-gray-500">Director</span></p>
+                <div class="h-20"></div> <!-- Vùng chèn phôi dấu mộc ngầm -->
+                <p class="font-black uppercase text-gray-800 text-[11px] tracking-wide">{{ten_giam_doc_kiem_dinh}}</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- =========================================================================
+    TRANG 2: BẢNG KẾT QUẢ KIỂM ĐỊNH (BÊ NGUYÊN 100% LAYOUT HÌNH ẢNH GỐC)
+========================================================================= -->
+<div class="a4-page p-[12mm] flex flex-col justify-between bg-white page-break">
+    <div class="border-green-framework p-8 h-full flex flex-col justify-between relative">
+
+        <div class="flex-grow flex flex-col justify-start">
+            <!-- BẢNG LƯỚI TRANG 2 ĐƯỢC DỰNG Y HỆT ẢNH MẪU ĐƯỜNG LINK -->
+            <table class="w-full text-xs text-left border border-gray-400 border-collapse font-serif">
+                <thead class="text-center font-bold text-gray-900 tracking-wide">
+                <tr class="border-b border-gray-400">
+                    <th class="p-2 border-r border-gray-400 w-[8%] text-sm">TT<br><span class="text-[11px] font-normal normal-case italic text-gray-500">No.</span></th>
+                    <th class="p-2 border-r border-gray-400 w-[64%] text-sm">Nội dung kiểm định<br><span class="text-[11px] font-normal normal-case italic text-gray-500">Verification Contents</span></th>
+                    <th class="p-2 border-r border-gray-400 w-[14%] text-sm">Đạt<br><span class="text-[11px] font-normal normal-case italic text-gray-500">Pass</span></th>
+                    <th class="p-2 w-[14%] text-sm">Không đạt<br><span class="text-[11px] font-normal normal-case italic text-gray-500">Fail</span></th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-400 text-gray-900 font-medium text-[12px]">
+
+                <!-- NHÓM 1 -->
+                <tr class="bg-white">
+                    <td class="p-2 text-center border-r border-gray-400 font-bold">1</td>
+                    <td class="p-2 border-r border-gray-400 pl-2 font-bold">Kiểm tra chung/General Inspection</td>
+                    <td class="p-2 text-center border-r border-gray-400 font-bold"></td>
+                    <td class="p-2 text-center font-bold"></td>
+                </tr>
+                <tr>
+                    <td class="p-2 border-r border-gray-400"></td>
+                    <td class="p-2 border-r border-gray-400 pl-4 italic text-gray-800">Hồ sơ/Documents</td>
+                    <td class="p-2 text-center border-r border-gray-400 text-sm font-mono">{{item1_1_pass}}</td>
+                    <td class="p-2 text-center text-sm font-mono">{{item1_1_fail}}</td>
+                </tr>
+                <tr>
+                    <td class="p-2 border-r border-gray-400"></td>
+                    <td class="p-2 border-r border-gray-400 pl-4 italic text-gray-800">Bên ngoài/Outside</td>
+                    <td class="p-2 text-center border-r border-gray-400 text-sm font-mono">{{item1_2_pass}}</td>
+                    <td class="p-2 text-center text-sm font-mono">{{item1_2_fail}}</td>
+                </tr>
+
+                <!-- NHÓM 2 -->
+                <tr class="bg-white">
+                    <td class="p-2 text-center border-r border-gray-400 font-bold border-t border-gray-400">2</td>
+                    <td class="p-2 border-r border-gray-400 pl-2 font-bold border-t border-gray-400">Kiểm định an toàn/Safety Verification</td>
+                    <td class="p-2 border-r border-gray-400 border-t border-gray-400"></td>
+                    <td class="p-2 border-t border-gray-400"></td>
+                </tr>
+                <tr>
+                    <td class="p-2 border-r border-gray-400"></td>
+                    <td class="p-2 border-r border-gray-400 pl-4 italic text-gray-800">An toàn điện/Electricity Safety</td>
+                    <td class="p-2 text-center border-r border-gray-400 text-sm font-mono">{{item2_1_pass}}</td>
+                    <td class="p-2 text-center text-sm font-mono">{{item2_1_fail}}</td>
+                </tr>
+                <tr>
+                    <td class="p-2 border-r border-gray-400"></td>
+                    <td class="p-2 border-r border-gray-400 pl-4 italic text-gray-800">Chức năng cảnh báo/Warning function</td>
+                    <td class="p-2 text-center border-r border-gray-400 text-sm font-mono">{{item2_2_pass}}</td>
+                    <td class="p-2 text-center text-sm font-mono">{{item2_2_fail}}</td>
+                </tr>
+
+                <!-- NHÓM 3 -->
+                <tr class="bg-white">
+                    <td class="p-2 text-center border-r border-gray-400 font-bold border-t border-gray-400">3</td>
+                    <td class="p-2 border-r border-gray-400 pl-2 font-bold border-t border-gray-400">Kiểm định tính năng kỹ thuật/Features Verification</td>
+                    <td class="p-2 border-r border-gray-400 border-t border-gray-400"></td>
+                    <td class="p-2 border-t border-gray-400"></td>
+                </tr>
+                <tr>
+                    <td class="p-2 border-r border-gray-400"></td>
+                    <td class="p-2 border-r border-gray-400 pl-4 italic text-gray-800">Chức năng cài đặt các mode thở/Setting of the modes</td>
+                    <td class="p-2 text-center border-r border-gray-400 text-sm font-mono">{{item3_1_pass}}</td>
+                    <td class="p-2 text-center text-sm font-mono">{{item3_1_fail}}</td>
+                </tr>
+                <tr>
+                    <td class="p-2 border-r border-gray-400"></td>
+                    <td class="p-2 border-r border-gray-400 pl-4 italic text-gray-800">Kiểm định thông số máy gây mê kèm thở/Anesthesia verification</td>
+                    <td class="p-2 text-center border-r border-gray-400 text-sm font-mono">{{item3_2_pass}}</td>
+                    <td class="p-2 text-center text-sm font-mono">{{item3_2_fail}}</td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- CHÂN TRANG TRANG 2: ĐƠN VỊ KÝ DUYỆT -->
+        <div class="flex justify-between items-start mt-4 px-4 border-t border-gray-300 pt-4">
+            <div class="w-[45%] text-left space-y-1">
+                <p class="text-[11px] font-bold uppercase text-gray-400 tracking-wide">Đại diện cơ sở y tế / <span class="normal-case italic font-normal">Hospital Representative</span></p>
+                <div class="h-16"></div>
+            </div>
+            <div class="w-[45%] text-center space-y-1">
+                <p class="text-xs italic text-gray-700 font-serif">Hà Nội, ngày {{ngay_ky}} tháng {{thang_ky}} năm {{nam_ky}}</p>
+                <p class="text-[11px] font-black uppercase tracking-wider text-gray-900">Kiểm định viên / <span class="normal-case italic font-bold text-gray-500">Biomedical Inspector</span></p>
+                <div class="h-16"></div>
+                <p class="font-bold text-gray-800 text-xs uppercase font-mono">{{ten_kiem_dinh_vien}}</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

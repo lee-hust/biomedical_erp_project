@@ -1,0 +1,1 @@
+// Old JavaScript server file. Replaced by server.ts.

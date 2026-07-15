@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+jspm_packages/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Runtime data / uploads
+uploads/
+*.log
+logs/
+pids/
+*.pid
+*.seed
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# IDE / editors
+.idea/
+.vscode/
+.junie/
+*.swp
+*.swo
+*~
+
+# OS / system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Office temp / lock files
+~$*
+.~lock.*
+
+# Docker (local overrides)
+docker-compose.override.yml
+
+# Prisma
+prisma/*.db
+prisma/*.db-journal
+
+# Misc
+.cache/
+.parcel-cache/
+.turbo/
+*.tgz

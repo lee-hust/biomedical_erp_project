@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biomedical ERP - Cài đặt hệ thống</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        /* Custom premium checkboxes */
+        .perm-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dark .perm-checkbox {
+            border-color: #475569;
+            background-color: #1e293b;
+        }
+
+        .perm-checkbox:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .perm-checkbox:checked {
+            background-color: #10b981 !important; /* Emerald green */
+            border-color: #10b981 !important;
+        }
+
+        .perm-checkbox:checked::after {
+            content: "\f00c"; /* FontAwesome check icon */
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            color: white;
+            font-size: 10px;
+            position: absolute;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+</head>
+
+<body
+    class="bg-[#f4f7fc] text-gray-800 dark:bg-[#0f172a] dark:text-slate-200 antialiased min-h-screen flex transition-colors duration-200"
+    id="body-context">
+
+    <aside
+        class="w-64 bg-[#0c2340] text-white flex flex-col justify-between fixed inset-y-0 left-0 z-30 transition-all duration-300 shadow-xl"
+        id="sidebar">
+        <div>
+            <div class="px-6 py-5 border-b border-slate-800 flex items-center space-x-3 bg-[#091b33]">
+                <div class="bg-blue-600 text-white p-2 rounded-xl flex items-center justify-center w-9 h-9 shadow-md">
+                    <i class="fa-solid fa-square-plus text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-extrabold tracking-wider block text-white">BIOMEDICAL ERP</span>
+                    <span class="text-[9px] text-blue-400 font-bold tracking-widest uppercase">Bưu Điện Hospital</span>
+                </div>
+            </div>
+
+            <nav class="mt-4 px-3 space-y-1">
+                <a href="dashboard.html" id="nav-dashboard"
+                    class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                    <i class="fa-solid fa-chart-pie text-base text-slate-400"></i>
+                    <span>Tổng quan</span>
+                </a>
+
+                <div class="space-y-1">
+                    <div class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition cursor-pointer group"
+                        onclick="toggleStorageMenu()">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-warehouse text-base text-slate-400 group-hover:text-white"></i>
+                            <span>Quản lý kho</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 transition-transform duration-200"
+                            id="storage-arrow"></i>
+                    </div>
+
+                    <div class="pl-9 pr-2 space-y-1 pt-0.5 hidden" id="storage-dropdown">
+                        <a href="thietbi.html" id="nav-thietbi"
+                            class="flex items-center space-x-3 px-3 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-800/60 hover:text-white rounded-lg transition">
+                            <i class="fa-solid fa-microscope text-xs text-slate-400"></i> <span>Thiết bị</span>
+                        </a>
+                        <a href="vattu.html" id="nav-vattu"
+                            class="flex items-center space-x-3 px-3 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-800/60 hover:text-white rounded-lg transition">
+                            <i class="fa-solid fa-box-open text-xs text-slate-400"></i> <span>Vật tư</span>
+                        </a>
+                        <a href="sinhmavattu.html" id="nav-sinhmavattu"
+                            class="flex items-center space-x-3 px-3 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-800/60 hover:text-white rounded-lg transition">
+                            <i class="fa-solid fa-qrcode text-xs text-slate-400"></i> <span>Sinh mã thiết bị vật
+                                tư</span>
+                        </a>
+                    </div>
+                </div>
+
+                <a href="qrcode.html"
+                    class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                    <i class="fa-solid fa-qrcode text-base text-slate-400"></i>
+                    <span>QR/Barcode/RFID</span>
+                </a>
+
+                <a href="baotri.html"
+                    class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                    <i class="fa-solid fa-screwdriver-wrench text-base text-slate-400"></i>
+                    <span>Bảo trì</span>
+                </a>
+
+                <a href="bando.html"
+                    class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                    <i class="fa-solid fa-map-location-dot text-base text-slate-400"></i>
+                    <span>Bản đồ 2D</span>
+                </a>
+
+                <a href="phauthuat.html"
+                    class="flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white rounded-xl transition">
+                    <i class="fa-solid fa-file-invoice-with-usd text-base text-slate-400"></i>
+                    <span>Phẫu thuật</span>
+                </a>
+
+                <a href="caidat.html" id="nav-caidat"
+                    class="flex items-center space-x-3 px-4 py-3 text-sm font-bold bg-[#0064e0] text-white rounded-xl shadow-md shadow-blue-500/10 transition">
+                    <i class="fa-solid fa-sliders text-base text-white"></i>
+                    <span>Cài đặt</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-700/40 bg-slate-900/30">
+            <div class="flex items-center space-x-3 px-2 py-1.5 mb-2">
+                <div id="sidebar-avatar"
+                    class="w-8 h-8 rounded-xl bg-blue-600 font-extrabold text-white text-xs flex items-center justify-center border border-slate-600 shadow-inner">
+                    AD</div>
+                <div class="text-[11px] overflow-hidden">
+                    <span id="sidebar-user-name" class="font-bold block text-white truncate">Đang tải...</span>
+                    <span id="sidebar-user-role" class="text-slate-400 block text-[9px] truncate">...</span>
+                </div>
+            </div>
+            <a href="javascript:void(0)" onclick="dang_xuat_he_thong()"
+                class="flex items-center justify-center space-x-2 w-full py-2 bg-red-950/40 hover:bg-red-900/40 text-red-400 border border-red-900/30 rounded-xl text-[11px] font-bold transition">
+                <i class="fa-solid fa-right-from-bracket"></i> <span>Đăng xuất hệ thống</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="flex-1 pl-64 flex flex-col min-h-screen" id="main-content">
+        <header
+            class="h-16 bg-white border-b border-gray-200/80 dark:bg-[#1e293b] dark:border-slate-800 px-8 flex items-center justify-between sticky top-0 z-20 shadow-sm transition-colors duration-200">
+            <div class="w-96 relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400">
+                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                </span>
+                <input type="text" placeholder="Tìm kiếm tài khoản, quyền hạn..."
+                    class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 dark:bg-slate-800 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs font-medium text-gray-700 dark:text-gray-200 transition-colors">
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleDarkMode()"
+                    class="p-2 bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-amber-400 rounded-xl hover:bg-gray-200 dark:hover:bg-slate-700 transition shadow-sm cursor-pointer flex items-center justify-center w-9 h-9"
+                    id="dark-mode-toggle">
+                    <i class="fa-solid fa-sun text-sm" id="dark-mode-icon"></i>
+                </button>
+
+                <div class="relative group">
+                    <button
+                        class="flex items-center space-x-2.5 p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-2xl transition cursor-pointer">
+                        <div class="w-8 h-8 rounded-xl bg-blue-600 font-black text-white text-xs flex items-center justify-center shadow-inner border border-blue-500/30"
+                            id="header-avatar">AN</div>
+                        <div class="text-left hidden md:block max-w-[120px]">
+                            <span id="header-user-name"
+                                class="font-bold text-xs text-gray-900 dark:text-slate-100 block truncate">Nguyễn Văn
+                                An</span>
+                            <span id="header-user-role-btn"
+                                class="text-slate-400 dark:text-slate-500 block text-[9px] uppercase tracking-wider font-extrabold truncate">Quản
+                                trị viên</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-6 flex-grow">
+            <div id="settings-unauthorized"
+                class="hidden bg-red-50 dark:bg-red-950/20 border-l-4 border-red-500 p-6 rounded-2xl mb-6 shadow-sm">
+                <div class="flex items-center space-x-4">
+                    <div class="p-3 bg-red-100 dark:bg-red-900/30 rounded-xl text-red-600 dark:text-red-400">
+                        <i class="fa-solid fa-shield-halved text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 dark:text-white">Quyền truy cập bị từ chối!</h3>
+                        <p class="text-sm text-gray-500 dark:text-slate-400 mt-1">Chỉ tài khoản Quản trị viên hệ thống
+                            (Admin) mới có thẩm quyền truy cập và cấu hình phân quyền trên trang này.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-workspace" class="space-y-6">
+                <!-- Breadcrumbs & Premium Title -->
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="text-[11px] text-gray-400 dark:text-slate-500 font-bold uppercase tracking-wider flex items-center space-x-1.5 mb-1">
+                            <span>Hệ thống</span>
+                            <i class="fa-solid fa-chevron-right text-[8px] text-gray-400"></i>
+                            <span class="text-blue-600 dark:text-blue-400 font-extrabold">Vai trò & Phân quyền</span>
+                        </div>
+                        <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">Cài đặt phân quyền</h1>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Cấu hình chi tiết ma trận quyền theo Bộ phận chức năng và quản lý tài khoản</p>
+                    </div>
+                </div>
+
+                <!-- Tabs navigation -->
+                <div class="flex space-x-2 border-b border-gray-200 dark:border-slate-800 pb-px">
+                    <button onclick="switchTab('matrix')" id="tab-btn-matrix"
+                        class="px-5 py-2.5 border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 text-sm font-extrabold transition-all duration-200 cursor-pointer">
+                        <i class="fa-solid fa-table-cells mr-2"></i>Ma trận phân quyền
+                    </button>
+                    <button onclick="switchTab('accounts')" id="tab-btn-accounts"
+                        class="px-5 py-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-semibold transition-all duration-200 cursor-pointer">
+                        <i class="fa-solid fa-users-gear mr-2"></i>Quản lý tài khoản
+                    </button>
+                </div>
+
+                <!-- Tab content: Ma trận phân quyền -->
+                <div id="tab-matrix" class="space-y-4">
+                    <div class="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-slate-800 shadow-md shadow-gray-200/20 dark:shadow-none overflow-hidden transition-all duration-200">
+                        <div class="p-5 border-b border-gray-100 dark:border-slate-800 flex flex-wrap justify-between items-center gap-4 bg-gray-50/50 dark:bg-slate-900/30">
+                            <div>
+                                <h3 class="font-bold text-gray-900 dark:text-white text-sm">Cấu hình quyền hạn theo vai trò</h3>
+                                <p class="text-[11px] text-gray-400 dark:text-slate-500 mt-0.5">Chọn một vai trò nghiệp vụ bộ phận để thiết lập quyền hạn Xem, Ghi, Duyệt</p>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <select id="select-role-matrix" onchange="renderPermissionsForRole(this.value)"
+                                    class="p-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-sm cursor-pointer transition-colors duration-200">
+                                    <option value="LanhDao">Ban Lãnh đạo</option>
+                                    <option value="QL_ThietBi">Quản lý bộ phận Thiết bị (Tab Thiết bị & Bản đồ)</option>
+                                    <option value="NV_ThietBi">Nhân viên bộ phận Thiết bị (Tab Thiết bị & Bản đồ)</option>
+                                    <option value="QL_VatTu">Quản lý bộ phận Vật tư (Tab Vật tư & Sinh mã)</option>
+                                    <option value="NV_VatTu">Nhân viên bộ phận Vật tư (Tab Vật tư & Sinh mã)</option>
+                                    <option value="QL_BaoTri">Quản lý bộ phận Bảo trì (Tab Bảo trì & Kiểm định & OCR)</option>
+                                    <option value="NV_BaoTri">Nhân viên bộ phận Bảo trì (Tab Bảo trì & Kiểm định & OCR)</option>
+                                    <option value="QL_PhauThuat">Quản lý bộ phận Phẫu thuật (Tab Phẫu thuật)</option>
+                                    <option value="NV_PhauThuat">Nhân viên bộ phận Phẫu thuật (Tab Phẫu thuật)</option>
+                                    <option value="NhanSu_BenhVien">Nhân sự bệnh viện (Chỉ Tra cứu Mã QR)</option>
+                                </select>
+                                <button onclick="savePermissionMatrix()"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-blue-500/10 hover:shadow-blue-500/20 transition-all duration-200 cursor-pointer flex items-center space-x-2">
+                                    <i class="fa-solid fa-floppy-disk text-xs"></i>
+                                    <span>Lưu cấu hình vai trò</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse text-left">
+                                <thead>
+                                    <tr class="bg-gray-55/50 dark:bg-slate-900/50 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black uppercase text-gray-400 dark:text-slate-500 tracking-wider">
+                                        <th class="p-4 pl-6 w-1/3">Phân hệ / Chức năng</th>
+                                        <th class="p-4 text-center w-20"><i class="fa-solid fa-eye mr-1"></i>Xem</th>
+                                        <th class="p-4 text-center w-20"><i class="fa-solid fa-plus-circle mr-1"></i>Tạo mới</th>
+                                        <th class="p-4 text-center w-20"><i class="fa-solid fa-pen-to-square mr-1"></i>Sửa</th>
+                                        <th class="p-4 text-center w-20"><i class="fa-solid fa-trash mr-1"></i>Xóa</th>
+                                        <th class="p-4 text-center w-20"><i class="fa-solid fa-circle-check mr-1"></i>Phê duyệt</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="matrix-table-body" class="text-xs divide-y divide-gray-100 dark:divide-slate-800 font-medium">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-accounts" class="hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-gray-900 dark:text-white text-sm">Danh sách nhân viên hệ thống</h3>
+                        <div class="flex items-center space-x-2.5">
+                            <button onclick="moModalChonUserDaVaiTro()"
+                                class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-purple-500/10 hover:shadow-purple-500/20 transition-all duration-200 flex items-center space-x-2 cursor-pointer">
+                                <i class="fa-solid fa-user-shield text-xs"></i>
+                                <span>Tài khoản đặc biệt</span>
+                            </button>
+                            <button onclick="moModalAddUser()"
+                                class="bg-[#0064e0] hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-blue-500/10 hover:shadow-blue-500/20 transition-all duration-200 flex items-center space-x-2 cursor-pointer">
+                                <i class="fa-solid fa-user-plus text-xs"></i>
+                                <span>Thêm tài khoản</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-slate-800 shadow-md shadow-gray-200/20 dark:shadow-none overflow-hidden transition-all duration-200">
+                        <table class="w-full border-collapse text-left font-medium">
+                            <thead>
+                                <tr class="bg-gray-50/50 dark:bg-slate-900/50 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black uppercase text-gray-400 dark:text-slate-500 tracking-wider">
+                                    <th class="p-4 pl-6">Họ và tên</th>
+                                    <th class="p-4 w-1/5">Tên đăng nhập</th>
+                                    <th class="p-4 w-1/4">Chức danh nghiệp vụ</th>
+                                    <th class="p-4 w-1/4">Nhóm quyền sử dụng (Vai trò)</th>
+                                    <th class="p-4 text-right pr-6 w-1/5">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body" class="text-xs divide-y divide-gray-100 dark:divide-slate-800">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-add-user"
+        class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-[#1e293b] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-slate-700 overflow-hidden transform transition-all duration-300">
+            <div
+                class="px-6 py-4 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center bg-gray-50 dark:bg-slate-900/30">
+                <h3 class="font-extrabold text-gray-900 dark:text-white text-sm">
+                    <i class="fa-solid fa-user-plus mr-2 text-blue-500"></i>Cấp tài khoản nhân viên mới
+                </h3>
+                <button onclick="dongModalAddUser()"
+                    class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-base">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleCreateUser(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-gray-500 dark:text-gray-400 uppercase text-[10px] font-bold mb-1.5">Tên
+                        đăng nhập (*)</label>
+                    <input type="text" id="add-username" required placeholder="Nhập tên đăng nhập (vd: hung.nguyen)"
+                        class="w-full p-2.5 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs font-semibold">
+                </div>
+
+                <div>
+                    <label class="block text-gray-500 dark:text-gray-400 uppercase text-[10px] font-bold mb-1.5">Họ và
+                        tên (*)</label>
+                    <input type="text" id="add-fullname" required placeholder="Nhập họ tên đầy đủ"
+                        class="w-full p-2.5 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs font-semibold">
+                </div>
+
+                <div>
+                    <label class="block text-gray-500 dark:text-gray-400 uppercase text-[10px] font-bold mb-1.5">Chức vụ
+                        / Công việc (*)</label>
+                    <input type="text" id="add-title" required placeholder="Ví dụ: Kỹ sư Thiết bị, Điều dưỡng trưởng..."
+                        class="w-full p-2.5 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs font-semibold">
+                </div>
+
+                <div>
+                    <label class="block text-gray-500 dark:text-gray-400 uppercase text-[10px] font-bold mb-1.5">Nhóm
+                        vai trò phân quyền (*)</label>
+                    <select id="add-role" required
+                        class="w-full p-2.5 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs font-bold">
+                        <option value="QL_ThietBi">Quản lý bộ phận Thiết bị</option>
+                        <option value="NV_ThietBi">Nhân viên bộ phận Thiết bị</option>
+                        <option value="QL_VatTu">Quản lý bộ phận Vật tư</option>
+                        <option value="NV_VatTu">Nhân viên bộ phận Vật tư</option>
+                        <option value="QL_BaoTri">Quản lý bộ phận Bảo trì</option>
+                        <option value="NV_BaoTri">Nhân viên bộ phận Bảo trì</option>
+                        <option value="QL_PhauThuat">Quản lý bộ phận Phẫu thuật</option>
+                        <option value="NV_PhauThuat">Nhân viên bộ phận Phẫu thuật</option>
+                        <option value="LanhDao">Ban Lãnh đạo</option>
+                        <option value="NhanSu_BenhVien">Nhân sự bệnh viện (Chỉ Tra cứu Mã QR)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-500 dark:text-gray-400 uppercase text-[10px] font-bold mb-1.5">Mật
+                        khẩu khởi tạo (*)</label>
+                    <input type="password" id="add-password" required placeholder="Mật khẩu bảo mật"
+                        class="w-full p-2.5 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs font-semibold">
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-3 border-t dark:border-slate-800">
+                    <button type="button" onclick="dongModalAddUser()"
+                        class="px-4 py-2 border dark:border-slate-700 rounded-xl text-gray-500 dark:text-gray-300 font-bold hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer">Hủy
+                        bỏ</button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-[#0064e0] hover:bg-blue-700 text-white font-bold rounded-xl shadow-md cursor-pointer">Cấp
+                        tài khoản</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-chon-user-da-vai-tro"
+        class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#1e293b] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-slate-700 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center bg-gray-50 dark:bg-slate-900/30">
+                <h3 class="font-extrabold text-gray-900 dark:text-white text-sm">
+                    <i class="fa-solid fa-user-shield mr-2 text-purple-500"></i>Cấu hình Tài khoản đặc biệt
+                </h3>
+                <button onclick="dongModalChonUserDaVaiTro()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-base">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="text-xs text-gray-500 dark:text-slate-400">
+                    Chọn một tài khoản để cấp phát <span class="font-bold text-purple-600 dark:text-purple-400">nhiều vai trò cùng lúc</span>.
+                    Tài khoản Admin không hỗ trợ đa vai trò.
+                </div>
+                <div>
+                    <label class="block text-gray-500 dark:text-gray-400 uppercase text-[10px] font-bold mb-1.5">Tài khoản (*)</label>
+                    <select id="chon-user-select"
+                        class="w-full p-2.5 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl text-gray-800 dark:text-white focus:ring-2 focus:ring-purple-500 focus:outline-none text-xs font-bold">
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-3 pt-3 border-t dark:border-slate-800">
+                    <button type="button" onclick="dongModalChonUserDaVaiTro()"
+                        class="px-4 py-2 border dark:border-slate-700 rounded-xl text-gray-500 dark:text-gray-300 font-bold hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer">Hủy bỏ</button>
+                    <button type="button" onclick="xacNhanChonUserDaVaiTro()"
+                        class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md cursor-pointer">
+                        <i class="fa-solid fa-arrow-right mr-1"></i>Tiếp tục
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-da-vai-tro"
+        class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#1e293b] rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-slate-700 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center bg-gray-50 dark:bg-slate-900/30">
+                <h3 class="font-extrabold text-gray-900 dark:text-white text-sm">
+                    <i class="fa-solid fa-user-shield mr-2 text-purple-500"></i>Tài khoản đặc biệt · Đa vai trò
+                </h3>
+                <button onclick="dongModalDaVaiTro()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-base">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="text-xs text-gray-500 dark:text-slate-400">
+                    Cấp phát <span class="font-bold text-purple-600 dark:text-purple-400">nhiều vai trò</span> cho tài khoản
+                    <span id="da-vai-tro-tenuser" class="font-bold text-gray-900 dark:text-white"></span>.
+                    Quyền hạn cuối cùng = hợp nhất (OR) trên toàn bộ vai trò được chọn.
+                </div>
+                <div id="da-vai-tro-checkboxes" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+                <div class="flex justify-end space-x-3 pt-3 border-t dark:border-slate-800">
+                    <button type="button" onclick="dongModalDaVaiTro()"
+                        class="px-4 py-2 border dark:border-slate-700 rounded-xl text-gray-500 dark:text-gray-300 font-bold hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer">Hủy bỏ</button>
+                    <button type="button" onclick="luuDaVaiTro()"
+                        class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i>Lưu cấu hình
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../theme.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        // Config API Base URL
+        const API_BASE = window.API_BASE_URL + '/api/auth';
+
+        // Core data lists
+        const featuresList = [
+            { ma: 'DANG_NHAP', ten: '1. Đăng nhập & Xác thực' },
+            { ma: 'DASHBOARD', ten: '2. Tổng quan & Dashboard' },
+            { ma: 'DANH_SACH_TB', ten: '3. Danh sách Thiết bị' },
+            { ma: 'CHI_TIET_TB', ten: '4. Hồ sơ Chi tiết thiết bị & Vật tư máy' },
+            { ma: 'LICH_BAO_TRI', ten: '5. Lịch bảo trì Calendar' },
+            { ma: 'NHA_CUNG_CAP', ten: '6. Đánh giá Nhà cung cấp' },
+            { ma: 'THUE_NGOAI', ten: '7. Thuê ngoài sửa chữa' },
+            { ma: 'GIAM_SAT_KD', ten: '8. Giám sát & Kiểm định' },
+            { ma: 'TAI_OCR', ten: '9. Tải tệp kiểm định (OCR)' },
+            { ma: 'NHAP_EXCEL', ten: '10. Nhập dữ liệu từ Excel' },
+            { ma: 'BAN_DO_2D', ten: '11. Bản đồ Định vị 2D' },
+            { ma: 'PHAU_THUAT', ten: '12. Điều phối Ca Phẫu thuật' },
+            { ma: 'QR_CODE', ten: '13. Tra cứu Mã QR thiết bị' }
+        ];
+
+        let currentPermissions = [];
+
+        // Gác cổng và tải dữ liệu ban đầu
+        document.addEventListener("DOMContentLoaded", () => {
+            const token = localStorage.getItem('erp_token');
+            const userJson = localStorage.getItem('erp_user');
+
+            if (!token || !userJson) {
+                window.location.href = '../index.html';
+                return;
+            }
+
+            const user = JSON.parse(userJson);
+            if (user.quyen !== 'Admin') {
+                document.getElementById('settings-workspace').classList.add('hidden');
+                document.getElementById('settings-unauthorized').classList.remove('hidden');
+                return;
+            }
+
+            // Tải ma trận quyền & danh sách người dùng
+            fetchPermissions();
+            fetchUsers();
+        });
+
+        // Chuyển tab
+        function switchTab(tab) {
+            const btnMatrix = document.getElementById('tab-btn-matrix');
+            const btnAccounts = document.getElementById('tab-btn-accounts');
+            const tabMatrix = document.getElementById('tab-matrix');
+            const tabAccounts = document.getElementById('tab-accounts');
+
+            if (tab === 'matrix') {
+                btnMatrix.className = "px-4 py-2 border-b-2 border-blue-600 text-blue-600 text-sm font-bold transition-all cursor-pointer";
+                btnAccounts.className = "px-4 py-2 border-b-2 border-transparent text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-white text-sm font-semibold transition-all cursor-pointer";
+                tabMatrix.classList.remove('hidden');
+                tabAccounts.classList.add('hidden');
+            } else {
+                btnAccounts.className = "px-4 py-2 border-b-2 border-blue-600 text-blue-600 text-sm font-bold transition-all cursor-pointer";
+                btnMatrix.className = "px-4 py-2 border-b-2 border-transparent text-gray-500 hover:text-gray-800 dark:text-slate-400 dark:hover:text-white text-sm font-semibold transition-all cursor-pointer";
+                tabAccounts.classList.remove('hidden');
+                tabMatrix.classList.add('hidden');
+            }
+        }
+
+        // Lấy danh sách ma trận quyền từ server
+        async function fetchPermissions() {
+            try {
+                const token = localStorage.getItem('erp_token');
+                const res = await fetch(`${API_BASE}/permissions`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    currentPermissions = await res.json();
+                    const activeRole = document.getElementById('select-role-matrix').value;
+                    renderPermissionsForRole(activeRole);
+                } else {
+                    alert("Lỗi tải thông tin ma trận phân quyền!");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Vẽ bảng quyền hạn cho vai trò đang chọn
+        function renderPermissionsForRole(role) {
+            const tbody = document.getElementById('matrix-table-body');
+            tbody.innerHTML = '';
+
+            const featureIcons = {
+                DANG_NHAP: 'fa-right-to-bracket',
+                DASHBOARD: 'fa-chart-pie',
+                DANH_SACH_TB: 'fa-microscope',
+                CHI_TIET_TB: 'fa-file-medical',
+                LICH_BAO_TRI: 'fa-calendar-days',
+                NHA_CUNG_CAP: 'fa-handshake',
+                THUE_NGOAI: 'fa-truck-field',
+                GIAM_SAT_KD: 'fa-shield-virus',
+                TAI_OCR: 'fa-file-arrow-up',
+                NHAP_EXCEL: 'fa-file-excel',
+                BAN_DO_2D: 'fa-map-location-dot',
+                PHAU_THUAT: 'fa-hand-holding-medical',
+                QR_CODE: 'fa-qrcode'
+            };
+
+            featuresList.forEach(feat => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors";
+
+                // Tìm bản ghi quyền của vai trò đối với chức năng này
+                const record = currentPermissions.find(p => p.vai_tro === role && p.ma_chuc_nang === feat.ma);
+                const isChecked = (action) => {
+                    if (!record) return false;
+                    if (action === 'taomoi' || action === 'sua' || action === 'xoa') {
+                        return record.ghi;
+                    }
+                    return record[action];
+                };
+
+                const iconClass = featureIcons[feat.ma] || 'fa-sliders';
+
+                row.innerHTML = `
+                <td class="p-3 pl-6">
+                    <div class="flex items-center space-x-2.5">
+                        <span class="text-gray-400 dark:text-slate-500 text-xs w-4 flex justify-center">
+                            <i class="fa-solid ${iconClass}"></i>
+                        </span>
+                        <span class="font-bold text-gray-800 dark:text-slate-200">${feat.ten}</span>
+                    </div>
+                </td>
+                <td class="p-2 text-center">
+                    <input type="checkbox" data-feature="${feat.ma}" data-action="xem" 
+                           ${isChecked('xem') ? 'checked' : ''} 
+                           class="perm-checkbox text-blue-600 transition cursor-pointer">
+                </td>
+                <td class="p-2 text-center">
+                    <input type="checkbox" data-feature="${feat.ma}" data-action="taomoi" 
+                           ${isChecked('taomoi') ? 'checked' : ''} 
+                           class="perm-checkbox text-blue-600 transition cursor-pointer">
+                </td>
+                <td class="p-2 text-center">
+                    <input type="checkbox" data-feature="${feat.ma}" data-action="sua" 
+                           ${isChecked('sua') ? 'checked' : ''} 
+                           class="perm-checkbox text-blue-600 transition cursor-pointer">
+                </td>
+                <td class="p-2 text-center">
+                    <input type="checkbox" data-feature="${feat.ma}" data-action="xoa" 
+                           ${isChecked('xoa') ? 'checked' : ''} 
+                           class="perm-checkbox text-blue-600 transition cursor-pointer">
+                </td>
+                <td class="p-2 text-center">
+                    <input type="checkbox" data-feature="${feat.ma}" data-action="duyet" 
+                           ${isChecked('duyet') ? 'checked' : ''} 
+                           class="perm-checkbox text-blue-600 transition cursor-pointer">
+                </td>
+            `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Lưu ma trận phân quyền của vai trò đang chọn
+        async function savePermissionMatrix() {
+            const activeRole = document.getElementById('select-role-matrix').value;
+            const inputs = document.querySelectorAll('input[type="checkbox"][data-feature]');
+
+            // Gom các giá trị checkbox hiển thị trên màn hình đổ ngược vào mảng tổng currentPermissions
+            const featureMap = {};
+            inputs.forEach(input => {
+                const ma_chuc_nang = input.getAttribute('data-feature');
+                const action = input.getAttribute('data-action');
+                const val = input.checked;
+
+                if (!featureMap[ma_chuc_nang]) {
+                    featureMap[ma_chuc_nang] = { xem: false, taomoi: false, sua: false, xoa: false, duyet: false };
+                }
+                featureMap[ma_chuc_nang][action] = val;
+            });
+
+            Object.entries(featureMap).forEach(([ma_chuc_nang, obj]) => {
+                let rec = currentPermissions.find(p => p.vai_tro === activeRole && p.ma_chuc_nang === ma_chuc_nang);
+                if (!rec) {
+                    rec = { vai_tro: activeRole, ma_chuc_nang, xem: false, ghi: false, duyet: false };
+                    currentPermissions.push(rec);
+                }
+                rec.xem = obj.xem;
+                rec.ghi = obj.taomoi || obj.sua || obj.xoa;
+                rec.duyet = obj.duyet;
+            });
+
+            try {
+                const token = localStorage.getItem('erp_token');
+                const res = await fetch(`${API_BASE}/permissions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ permissions: currentPermissions })
+                });
+
+                if (res.ok) {
+                    alert(`Đã lưu cấu hình phân quyền cho vai trò [${activeRole}] thành công!`);
+
+                    // Đồng bộ lại quyền cho user hiện tại nếu có thay đổi vai trò
+                    const myPermsRes = await fetch(`${API_BASE}/my-permissions`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (myPermsRes.ok) {
+                        const myPerms = await myPermsRes.json();
+                        localStorage.setItem('erp_permissions', JSON.stringify(myPerms));
+                        if (window.dong_bo_phan_quyen_giao_dien) {
+                            window.dong_bo_phan_quyen_giao_dien();
+                        }
+                    }
+                } else {
+                    const err = await res.json();
+                    alert(`Lỗi: ${err.error || 'Không thể lưu phân quyền'}`);
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Lỗi kết nối máy chủ dữ liệu!");
+            }
+        }
+
+        let cachedUsers = [];
+
+        // Tải danh sách người dùng
+        async function fetchUsers() {
+            try {
+                const token = localStorage.getItem('erp_token');
+                const res = await fetch(`${API_BASE}/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    cachedUsers = await res.json();
+                    renderUsersList(cachedUsers);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Mở modal chọn tài khoản để cấu hình đa vai trò (nút Header)
+        function moModalChonUserDaVaiTro() {
+            const select = document.getElementById('chon-user-select');
+            const eligible = cachedUsers.filter(u => u.quyen_han !== 'Admin');
+            if (eligible.length === 0) {
+                alert("Không có tài khoản nào hỗ trợ cấu hình đa vai trò.");
+                return;
+            }
+            select.innerHTML = eligible.map(u =>
+                `<option value="${u.id}">${u.ho_ten} — ${u.ten_dang_nhap} (${u.quyen_han})</option>`
+            ).join('');
+            document.getElementById('modal-chon-user-da-vai-tro').classList.remove('hidden');
+            document.getElementById('modal-chon-user-da-vai-tro').classList.add('flex');
+        }
+
+        function dongModalChonUserDaVaiTro() {
+            document.getElementById('modal-chon-user-da-vai-tro').classList.add('hidden');
+            document.getElementById('modal-chon-user-da-vai-tro').classList.remove('flex');
+        }
+
+        function xacNhanChonUserDaVaiTro() {
+            const select = document.getElementById('chon-user-select');
+            const userId = parseInt(select.value, 10);
+            const user = cachedUsers.find(u => u.id === userId);
+            if (!user) return;
+            dongModalChonUserDaVaiTro();
+            moModalDaVaiTro(user.id, user.ho_ten);
+        }
+
+        // Vẽ danh sách người dùng
+        function renderUsersList(users) {
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors";
+
+                row.innerHTML = `
+                <td class="p-4 pl-6 font-bold text-gray-900 dark:text-slate-100">${user.ho_ten}</td>
+                <td class="p-4 font-mono text-[11px] text-gray-600 dark:text-slate-400">${user.ten_dang_nhap}</td>
+                <td class="p-4 text-gray-500 dark:text-slate-400 font-semibold">${user.chuc_vu}</td>
+                <td class="p-4">
+                    ${user.quyen_han === 'Admin' ?
+                        `<span class="px-2.5 py-1 bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400 rounded-lg font-bold text-[10px] uppercase">Quản trị viên (Duy nhất)</span>` :
+                        `<select onchange="updateUserRole(${user.id}, this.value)" class="p-2 bg-gray-50 dark:bg-slate-800 border dark:border-slate-700 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200">
+                            <option value="QL_ThietBi" ${user.quyen_han === 'QL_ThietBi' ? 'selected' : ''}>QL bộ phận Thiết bị</option>
+                            <option value="NV_ThietBi" ${user.quyen_han === 'NV_ThietBi' ? 'selected' : ''}>NV bộ phận Thiết bị</option>
+                            <option value="QL_VatTu" ${user.quyen_han === 'QL_VatTu' ? 'selected' : ''}>QL bộ phận Vật tư</option>
+                            <option value="NV_VatTu" ${user.quyen_han === 'NV_VatTu' ? 'selected' : ''}>NV bộ phận Vật tư</option>
+                            <option value="QL_BaoTri" ${user.quyen_han === 'QL_BaoTri' ? 'selected' : ''}>QL bộ phận Bảo trì</option>
+                            <option value="NV_BaoTri" ${user.quyen_han === 'NV_BaoTri' ? 'selected' : ''}>NV bộ phận Bảo trì</option>
+                            <option value="QL_PhauThuat" ${user.quyen_han === 'QL_PhauThuat' ? 'selected' : ''}>QL bộ phận Phẫu thuật</option>
+                            <option value="NV_PhauThuat" ${user.quyen_han === 'NV_PhauThuat' ? 'selected' : ''}>NV bộ phận Phẫu thuật</option>
+                            <option value="LanhDao" ${user.quyen_han === 'LanhDao' ? 'selected' : ''}>Ban Lãnh đạo</option>
+                            <option value="NhanSu_BenhVien" ${user.quyen_han === 'NhanSu_BenhVien' ? 'selected' : ''}>Nhân sự bệnh viện</option>
+                        </select>`
+                    }
+                </td>
+                <td class="p-4 text-right pr-6">
+                    ${user.quyen_han === 'Admin'
+                        ? `<span class="text-[10px] text-slate-400 italic">Khóa cứng hệ thống</span>`
+                        : `<button onclick="moModalDaVaiTro(${user.id}, '${(user.ho_ten || '').replace(/'/g, "\\'")}')"
+                                   class="px-3 py-1.5 bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-900/40 rounded-lg text-[10px] font-bold hover:bg-purple-200 dark:hover:bg-purple-900/40 transition cursor-pointer">
+                             <i class="fa-solid fa-user-shield mr-1"></i>Tài khoản đặc biệt
+                             ${Array.isArray(user.vai_tros) && user.vai_tros.length > 1
+                                ? `<span class="ml-1 px-1.5 py-0.5 bg-purple-600 text-white rounded-full text-[9px]">${user.vai_tros.length}</span>`
+                                : ''}
+                           </button>`
+                    }
+                </td>
+            `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Cập nhật vai trò người dùng
+        async function updateUserRole(userId, newRole) {
+            try {
+                const token = localStorage.getItem('erp_token');
+                const res = await fetch(`${API_BASE}/users/update-role`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ userId, role: newRole })
+                });
+
+                if (res.ok) {
+                    alert("Đã cập nhật nhóm vai trò tài khoản thành công!");
+                    fetchUsers();
+                } else {
+                    const err = await res.json();
+                    alert(`Lỗi: ${err.error}`);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // ========== MODAL ĐA VAI TRÒ (Tài khoản đặc biệt) ==========
+        const roleCatalog = [
+            ['LanhDao', 'Ban Lãnh đạo'],
+            ['QL_ThietBi', 'QL bộ phận Thiết bị'],
+            ['NV_ThietBi', 'NV bộ phận Thiết bị'],
+            ['QL_VatTu', 'QL bộ phận Vật tư'],
+            ['NV_VatTu', 'NV bộ phận Vật tư'],
+            ['QL_BaoTri', 'QL bộ phận Bảo trì'],
+            ['NV_BaoTri', 'NV bộ phận Bảo trì'],
+            ['QL_PhauThuat', 'QL bộ phận Phẫu thuật'],
+            ['NV_PhauThuat', 'NV bộ phận Phẫu thuật'],
+            ['NhanSu_BenhVien', 'Nhân sự bệnh viện (chỉ Mã QR)']
+        ];
+        let daVaiTroUserId = null;
+        let daVaiTroPrimary = null;
+
+        async function moModalDaVaiTro(userId, hoTen) {
+            daVaiTroUserId = userId;
+            document.getElementById('da-vai-tro-tenuser').textContent = hoTen;
+            try {
+                const token = localStorage.getItem('erp_token');
+                const res = await fetch(`${API_BASE}/users/${userId}/roles`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error('load fail');
+                const data = await res.json();
+                daVaiTroPrimary = data.quyen_han;
+                const current = new Set(data.vai_tros);
+                const box = document.getElementById('da-vai-tro-checkboxes');
+                box.innerHTML = roleCatalog.map(([ma, ten]) => {
+                    const isPrimary = ma === daVaiTroPrimary;
+                    const checked = current.has(ma) || isPrimary;
+                    return `
+                        <label class="flex items-center justify-between p-2.5 rounded-lg border dark:border-slate-700 bg-gray-50 dark:bg-slate-800/50 ${isPrimary ? 'opacity-70' : 'hover:bg-purple-50 dark:hover:bg-purple-950/20 cursor-pointer'}">
+                            <span class="text-xs font-bold text-gray-800 dark:text-slate-200">
+                                ${ten}
+                                ${isPrimary ? '<span class="ml-2 text-[9px] text-purple-600 font-black uppercase">Vai trò chính</span>' : ''}
+                            </span>
+                            <input type="checkbox" data-role="${ma}" ${checked ? 'checked' : ''} ${isPrimary ? 'disabled' : ''}
+                                   class="w-4 h-4 rounded text-purple-600">
+                        </label>
+                    `;
+                }).join('');
+                document.getElementById('modal-da-vai-tro').classList.remove('hidden');
+                document.getElementById('modal-da-vai-tro').classList.add('flex');
+            } catch (err) {
+                console.error(err);
+                alert("Không tải được danh sách vai trò của tài khoản!");
+            }
+        }
+
+        function dongModalDaVaiTro() {
+            document.getElementById('modal-da-vai-tro').classList.add('hidden');
+            document.getElementById('modal-da-vai-tro').classList.remove('flex');
+            daVaiTroUserId = null;
+        }
+
+        async function luuDaVaiTro() {
+            if (!daVaiTroUserId) return;
+            const roles = Array.from(document.querySelectorAll('#da-vai-tro-checkboxes input[type="checkbox"]'))
+                .filter(cb => cb.checked)
+                .map(cb => cb.getAttribute('data-role'));
+            if (daVaiTroPrimary && !roles.includes(daVaiTroPrimary)) roles.push(daVaiTroPrimary);
+            try {
+                const token = localStorage.getItem('erp_token');
+                const res = await fetch(`${API_BASE}/users/${daVaiTroUserId}/roles`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ roles })
+                });
+                if (res.ok) {
+                    alert("Đã cập nhật danh sách vai trò tài khoản đặc biệt!");
+                    dongModalDaVaiTro();
+                    fetchUsers();
+                } else {
+                    const err = await res.json();
+                    alert(`Lỗi: ${err.error}`);
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Lỗi máy chủ khi lưu đa vai trò!");
+            }
+        }
+
+        // Modal Add User Controls
+        function moModalAddUser() {
+            document.getElementById('modal-add-user').classList.remove('hidden');
+            document.getElementById('modal-add-user').classList.add('flex');
+        }
+
+        function dongModalAddUser() {
+            document.getElementById('modal-add-user').classList.add('hidden');
+            document.getElementById('modal-add-user').classList.remove('flex');
+
+            // Reset fields
+            document.getElementById('add-username').value = '';
+            document.getElementById('add-fullname').value = '';
+            document.getElementById('add-title').value = '';
+            document.getElementById('add-password').value = '';
+        }
+
+        // Tạo tài khoản người dùng
+        async function handleCreateUser(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('add-username').value.trim();
+            const fullname = document.getElementById('add-fullname').value.trim();
+            const title = document.getElementById('add-title').value.trim();
+            const role = document.getElementById('add-role').value;
+            const password = document.getElementById('add-password').value;
+
+            try {
+                const token = localStorage.getItem('erp_token');
+                const res = await fetch(`${API_BASE}/users/create`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ username, fullname, title, role, password })
+                });
+
+                if (res.ok) {
+                    alert("Cấp tài khoản mới thành công!");
+                    dongModalAddUser();
+                    fetchUsers();
+                } else {
+                    const err = await res.json();
+                    alert(`Lỗi: ${err.error}`);
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Lỗi máy chủ kết nối!");
+            }
+        }
+    </script>
+</body>
+
+</html>

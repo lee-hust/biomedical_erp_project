@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Biomedical ERP - Đăng nhập</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+    <script>
+        // Cấu hình Tailwind nhận diện Dark Mode qua class của thẻ html
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased relative overflow-hidden bg-gray-50 dark:bg-slate-950 transition-colors duration-200">
+
+<div class="fixed inset-0 w-full h-full -z-10">
+    <img src="img/benhvienbuudien.png" alt="Bệnh viện Đa khoa Quốc tế Hòa Bình" class="w-full h-full object-cover">
+    <div class="absolute inset-0 bg-black/10 dark:bg-black/40 transition-colors duration-200"></div>
+</div>
+
+<header class="w-full px-6 py-4 flex justify-between items-center z-10 relative bg-white/60 dark:bg-slate-900/60 backdrop-blur-sm shadow-sm border-b border-gray-200/50 dark:border-slate-800/50 transition-colors duration-200">
+    <div class="flex items-center space-x-3">
+        <div class="bg-white dark:bg-slate-800 text-[#0064e0] dark:text-blue-400 p-2 rounded-xl flex items-center justify-center w-10 h-10 shadow transition-colors">
+            <i class="fa-solid fa-square-plus text-xl"></i>
+        </div>
+        <span class="text-[#0c2340] dark:text-slate-100 font-bold text-lg tracking-tight transition-colors">Hospital Biomedical ERP</span>
+    </div>
+
+    <div class="flex items-center space-x-4">
+        <button onclick="toggleDarkMode()" id="dark-mode-toggle" class="p-2 bg-white dark:bg-slate-800 text-gray-500 dark:text-amber-400 border border-gray-200 dark:border-slate-700 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-700 transition shadow-sm cursor-pointer flex items-center justify-center w-9 h-9">
+            <i class="fa-solid fa-moon text-sm" id="dark-mode-icon"></i>
+        </button>
+
+        <div class="flex items-center space-x-2 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-gray-200 dark:border-slate-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-700 transition text-sm font-medium text-gray-700 dark:text-slate-200">
+            <img src="https://flagcdn.com/w20/vn.png" alt="Vietnam Flag" class="w-5 h-3.5 object-cover rounded-sm">
+            <span>Tiếng Việt</span>
+            <i class="fa-solid fa-chevron-down text-xs text-gray-400 dark:text-slate-500 pl-1"></i>
+        </div>
+        <button type="button" onclick="mo_modal_dang_ky()" class="text-sm font-bold text-[#0c2340] dark:text-blue-400 hover:text-[#0064e0] dark:hover:text-blue-300 transition cursor-pointer">
+            <i class="fa-solid fa-user-plus mr-1 text-xs"></i>
+            Đăng ký tài khoản
+        </button>
+    </div>
+</header>
+
+<main class="w-full max-w-7xl mx-auto px-6 sm:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-10 z-10 relative">
+
+    <div class="lg:col-span-7 flex flex-col justify-center space-y-3 pt-4 text-white drop-shadow-lg">
+        <h2 class="text-xl lg:text-2xl font-bold tracking-wide uppercase opacity-90">
+            HOSPITAL BIOMEDICAL ERP V2.3.1
+        </h2>
+
+        <h1 class="text-4xl lg:text-5xl font-extrabold tracking-tight mt-2.5 pb-1">
+            <span class="block mb-2.5">BỆNH VIỆN</span>
+            <span class="text-[#f5faff] block">ĐA KHOA QUỐC TẾ BƯU ĐIỆN</span>
+        </h1>
+
+        <p class="text-white/90 font-medium text-base">Hệ thống quản trị nguồn lực bệnh viện toàn diện</p>
+        <p class="text-xs sm:text-sm text-white/80 font-semibold flex items-center space-x-3">
+            <span>Hiện đại</span> <span class="text-white/30">•</span>
+            <span>Bảo mật</span> <span class="text-white/30">•</span>
+            <span>Hiệu quả</span>
+        </p>
+    </div>
+
+    <div class="lg:col-span-5 flex justify-center lg:justify-end">
+        <div class="bg-white/90 dark:bg-slate-900/95 backdrop-blur-md p-8 sm:p-10 rounded-3xl shadow-2xl shadow-gray-900/10 border border-gray-100 dark:border-slate-800 max-w-md w-full relative transition-colors duration-200">
+
+            <div class="text-center mb-8">
+                <div class="bg-[#0064e0] dark:bg-blue-600 text-white w-14 h-14 rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-blue-500/20 mb-4 text-2xl">
+                    <i class="fa-solid fa-square-plus"></i>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tracking-tight">Chào mừng bạn!</h3>
+                <p class="text-xs sm:text-sm text-gray-500 dark:text-slate-400 mt-2 font-medium">Đăng nhập để bắt đầu phiên làm việc</p>
+            </div>
+
+            <div id="error-message" class="hidden p-3 mb-4 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border-l-4 border-red-500 rounded-r-xl items-center space-x-2">
+                <i class="fa-solid fa-circle-exclamation text-sm"></i>
+                <span>Tên đăng nhập hoặc mật khẩu không chính xác!</span>
+            </div>
+
+            <div id="success-message" class="hidden p-3 mb-4 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 rounded-r-xl items-center space-x-2">
+                <i class="fa-solid fa-circle-check text-sm"></i>
+                <span id="success-message-text">Đăng ký tài khoản thành công! Bạn có thể đăng nhập ngay bây giờ.</span>
+            </div>
+
+            <form class="space-y-4" id="login-form">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-2">Tên đăng nhập</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-400 dark:text-slate-500">
+                            <i class="fa-regular fa-user text-sm"></i>
+                        </span>
+                        <input type="text" id="username" placeholder="Nhập tên đăng nhập" required
+                               class="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 font-medium">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-2">Mật khẩu</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-400 dark:text-slate-500">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </span>
+                        <input type="password" id="password" placeholder="Nhập mật khẩu" required
+                               class="w-full pl-11 pr-10 py-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 font-medium">
+                        <button type="button" onclick="dao_hien_mat_khau('password', this)" aria-label="Hiện/ẩn mật khẩu" class="absolute inset-y-0 right-0 flex items-center pr-3.5 cursor-pointer text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 transition bg-transparent border-0">
+                            <i class="fa-regular fa-eye-slash text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-1">
+                    <label class="flex items-center space-x-2 cursor-pointer select-none">
+                        <input type="checkbox" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 transition cursor-pointer">
+                        <span class="text-gray-600 dark:text-slate-400 font-semibold">Ghi nhớ đăng nhập</span>
+                    </label>
+                    <button type="button" onclick="thong_bao_dang_phat_trien('Quên mật khẩu')"
+                            class="text-gray-400 dark:text-slate-500 font-bold cursor-not-allowed transition border-0 bg-transparent"
+                            title="Tính năng đang phát triển. Vui lòng liên hệ quản trị viên để đặt lại mật khẩu.">
+                        Quên mật khẩu?
+                    </button>
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-[#0064e0] hover:bg-[#0052b8] text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-blue-500/10 hover:shadow-xl transition duration-150 flex items-center justify-center space-x-2 mt-4 cursor-pointer text-sm">
+                    <i class="fa-solid fa-lock text-xs opacity-90"></i>
+                    <span>Đăng nhập</span>
+                </button>
+            </form>
+
+            <div class="relative flex py-5 items-center">
+                <div class="flex-grow border-t border-gray-200 dark:border-slate-800"></div>
+                <span class="flex-shrink mx-4 text-xs text-gray-400 dark:text-slate-500 uppercase tracking-widest font-bold">hoặc</span>
+                <div class="flex-grow border-t border-gray-200 dark:border-slate-800"></div>
+            </div>
+
+            <button type="button" onclick="thong_bao_dang_phat_trien('SSO nội bộ')"
+                    class="w-full bg-gray-50 dark:bg-slate-800/60 text-gray-400 dark:text-slate-500 font-bold py-3 px-4 border border-gray-200 dark:border-slate-700/60 rounded-xl transition flex items-center justify-center space-x-2 shadow-sm cursor-not-allowed text-sm relative"
+                    title="SSO nội bộ đang được triển khai. Tạm thời vui lòng đăng nhập bằng tài khoản nội bộ.">
+                <i class="fa-solid fa-shield-halved text-gray-400 dark:text-slate-500 text-sm"></i>
+                <span>SSO nội bộ</span>
+                <span class="absolute top-1 right-2 text-[9px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded">Sắp ra mắt</span>
+            </button>
+
+        </div>
+    </div>
+</main>
+
+<!-- =========================================================================
+     MODAL ĐĂNG KÝ TÀI KHOẢN
+     Public self-registration → backend hard-force vai trò 'NhanSu_BenhVien'.
+     Client KHÔNG được chọn vai trò; nếu có gửi thì backend cũng bỏ qua.
+========================================================================= -->
+<div id="modal-dang-ky" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-gray-100 dark:border-slate-800 overflow-hidden max-h-[92vh] flex flex-col">
+        <!-- Header -->
+        <div class="p-6 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-slate-800/40 dark:to-slate-800/20">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-[#0064e0] text-white flex items-center justify-center shadow-md shadow-blue-500/20">
+                    <i class="fa-solid fa-user-plus text-base"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-black text-gray-900 dark:text-white tracking-tight">Đăng ký tài khoản mới</h3>
+                    <p class="text-[11px] text-gray-500 dark:text-slate-400 font-medium mt-0.5">Tạo tài khoản Nhân sự bệnh viện</p>
+                </div>
+            </div>
+            <button type="button" onclick="dong_modal_dang_ky()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white cursor-pointer transition" aria-label="Đóng">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 space-y-4 overflow-y-auto">
+
+            <!-- Info: vai trò được cấp -->
+            <div class="p-3 bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 rounded-r-xl flex items-start space-x-2">
+                <i class="fa-solid fa-circle-info text-amber-600 dark:text-amber-400 text-sm mt-0.5"></i>
+                <div class="text-[11px] text-gray-700 dark:text-slate-300 font-medium leading-relaxed">
+                    Tài khoản mới sẽ được cấp vai trò
+                    <b class="text-amber-700 dark:text-amber-400">"Nhân sự bệnh viện"</b>
+                    — chỉ có quyền xem cơ bản. Liên hệ quản trị viên để nâng cấp quyền hạn thao tác.
+                </div>
+            </div>
+
+            <!-- Banner lỗi/thành công trong modal -->
+            <div id="dk-error" class="hidden p-3 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border-l-4 border-red-500 rounded-r-xl items-center space-x-2">
+                <i class="fa-solid fa-circle-exclamation text-sm"></i>
+                <span id="dk-error-text">Có lỗi xảy ra.</span>
+            </div>
+
+            <form id="form-dang-ky" class="space-y-4">
+                <!-- Tên đăng nhập -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-2">Tên đăng nhập (*)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-400 dark:text-slate-500">
+                            <i class="fa-regular fa-user text-sm"></i>
+                        </span>
+                        <input type="text" id="dk-username" required autocomplete="username"
+                               placeholder="VD: nguyen.van.a"
+                               pattern="[a-z0-9._]{3,30}"
+                               title="3–30 ký tự, chỉ chữ thường / số / dấu chấm / gạch dưới"
+                               class="w-full pl-11 pr-4 py-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 font-medium">
+                    </div>
+                    <p class="text-[10px] text-gray-400 dark:text-slate-500 mt-1 font-medium">3–30 ký tự, chỉ chữ thường, số, dấu chấm hoặc gạch dưới.</p>
+                </div>
+
+                <!-- Họ và tên -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-2">Họ và tên (*)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-400 dark:text-slate-500">
+                            <i class="fa-regular fa-id-badge text-sm"></i>
+                        </span>
+                        <input type="text" id="dk-fullname" required autocomplete="name"
+                               placeholder="Nguyễn Văn A" minlength="2" maxlength="100"
+                               class="w-full pl-11 pr-4 py-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 font-medium">
+                    </div>
+                </div>
+
+                <!-- Chức vụ (optional) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-2">Chức vụ</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-400 dark:text-slate-500">
+                            <i class="fa-solid fa-briefcase text-sm"></i>
+                        </span>
+                        <input type="text" id="dk-title" placeholder="VD: Nhân sự bệnh viện" maxlength="150"
+                               class="w-full pl-11 pr-4 py-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 font-medium">
+                    </div>
+                </div>
+
+                <!-- Mật khẩu -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-2">Mật khẩu (*)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-400 dark:text-slate-500">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </span>
+                        <input type="password" id="dk-password" required autocomplete="new-password"
+                               placeholder="Tối thiểu 6 ký tự" minlength="6"
+                               class="w-full pl-11 pr-10 py-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 font-medium">
+                        <button type="button" onclick="dao_hien_mat_khau('dk-password', this)" aria-label="Hiện/ẩn mật khẩu"
+                                class="absolute inset-y-0 right-0 flex items-center pr-3.5 cursor-pointer text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 transition bg-transparent border-0">
+                            <i class="fa-regular fa-eye-slash text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nhập lại mật khẩu -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-2">Nhập lại mật khẩu (*)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-gray-400 dark:text-slate-500">
+                            <i class="fa-solid fa-lock-open text-sm"></i>
+                        </span>
+                        <input type="password" id="dk-confirm-password" required autocomplete="new-password"
+                               placeholder="Nhập lại mật khẩu" minlength="6"
+                               class="w-full pl-11 pr-10 py-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 font-medium">
+                        <button type="button" onclick="dao_hien_mat_khau('dk-confirm-password', this)" aria-label="Hiện/ẩn mật khẩu"
+                                class="absolute inset-y-0 right-0 flex items-center pr-3.5 cursor-pointer text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 transition bg-transparent border-0">
+                            <i class="fa-regular fa-eye-slash text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mã xác thực (Captcha) — chống bot đăng ký tự động -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-slate-300 uppercase tracking-wider mb-2">Mã xác thực (*)</label>
+                    <div class="flex gap-2 items-stretch">
+                        <div id="dk-captcha-question"
+                             class="flex items-center justify-center px-4 py-2.5 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-800/60 border border-blue-200 dark:border-slate-700 rounded-xl font-mono font-black text-base text-blue-700 dark:text-blue-300 select-none tracking-wider min-w-[110px]"
+                             aria-live="polite">
+                            <i class="fa-solid fa-spinner fa-spin text-sm opacity-60"></i>
+                        </div>
+                        <button type="button" id="btn-refresh-captcha" onclick="tai_lai_captcha()"
+                                title="Lấy mã xác thực mới"
+                                class="px-3 py-2.5 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 border border-gray-200 dark:border-slate-700 rounded-xl text-gray-500 dark:text-slate-400 cursor-pointer transition">
+                            <i class="fa-solid fa-arrows-rotate text-sm"></i>
+                        </button>
+                        <input type="text" id="dk-captcha-answer" required inputmode="numeric" autocomplete="off"
+                               pattern="-?[0-9]+" maxlength="4"
+                               placeholder="= ?"
+                               class="flex-1 min-w-0 px-4 py-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 font-mono font-bold text-center">
+                    </div>
+                    <p class="text-[10px] text-gray-400 dark:text-slate-500 mt-1 font-medium">
+                        Nhập kết quả phép tính ở ô bên trái để xác nhận bạn không phải bot.
+                    </p>
+                </div>
+
+                <!-- Nút bấm -->
+                <div class="flex space-x-3 pt-3">
+                    <button type="button" onclick="dong_modal_dang_ky()"
+                            class="flex-1 py-2.5 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 font-bold rounded-xl transition text-sm cursor-pointer">
+                        Hủy
+                    </button>
+                    <button type="submit" id="btn-dk-submit"
+                            class="flex-1 py-2.5 bg-[#0064e0] hover:bg-[#0052b8] text-white font-bold rounded-xl transition text-sm shadow-md shadow-blue-500/20 cursor-pointer flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-user-plus text-xs"></i>
+                        <span>Đăng ký ngay</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer class="w-full px-6 sm:px-12 py-3.5 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-t border-gray-200/50 dark:border-slate-800/50 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-600 dark:text-slate-400 font-semibold z-10 relative transition-colors duration-200">
+    <div class="flex flex-wrap justify-center sm:justify-start gap-x-6 gap-y-1.5">
+        <span class="flex items-center space-x-1.5">
+            <i class="fa-solid fa-shield-halved text-gray-400 dark:text-slate-500"></i>
+            <span>Bảo mật SSL/TLS 256-bit</span>
+        </span>
+        <span class="flex items-center space-x-1.5">
+            <i class="fa-solid fa-square-check text-gray-400 dark:text-slate-500"></i>
+            <span>Tuân thủ ISO/IEC 27001:2013</span>
+        </span>
+    </div>
+    <div class="flex items-center space-x-6">
+        <span>Phiên bản 2.3.1</span>
+        <span class="flex items-center space-x-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+            <span class="text-gray-700 dark:text-slate-300 font-medium">Hệ thống hoạt động bình thường</span>
+        </span>
+    </div>
+</footer>
+
+<script>
+    document.getElementById('login-form').addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const userIn = document.getElementById('username').value.trim();
+        const passIn = document.getElementById('password').value;
+        const errorBox = document.getElementById('error-message');
+
+        // Tìm thẻ span chứa chữ báo lỗi để thay đổi nội dung động từ Server
+        const errorText = errorBox.querySelector('span:nth-child(2)') || errorBox.querySelector('span');
+
+        const btnSubmit = document.querySelector('button[type="submit"]');
+        const originalBtnText = btnSubmit.innerHTML;
+
+        // 1. Reset trạng thái lỗi và bật hiệu ứng Loading
+        errorBox.classList.add('hidden');
+        errorBox.classList.remove('flex');
+
+        btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang kết nối hệ thống...';
+        btnSubmit.disabled = true;
+
+        try {
+            // 2. Gửi dữ liệu đăng nhập lên API Backend để kiểm tra Database
+            const res = await fetch('http://localhost:3000/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: userIn, password: passIn })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                // 3. ĐĂNG NHẬP THÀNH CÔNG -> Lưu "Thẻ bài" (Token) và thông tin user vào trình duyệt
+                localStorage.setItem('erp_token', data.token);
+                localStorage.setItem('erp_user', JSON.stringify(data.user));
+
+                // Chuyển hướng vào trang Dashboard
+                window.location.href = "pages/dashboard.html";
+            } else {
+                // 4. ĐĂNG NHẬP THẤT BẠI (Sai pass/user) -> Bật bảng báo lỗi
+                errorBox.classList.remove('hidden');
+                errorBox.classList.add('flex');
+                if(errorText) errorText.innerText = data.error || "Sai thông tin tài khoản!";
+            }
+        } catch (err) {
+            // Lỗi sập server hoặc mất mạng
+            errorBox.classList.remove('hidden');
+            errorBox.classList.add('flex');
+            if(errorText) errorText.innerText = "Không thể kết nối đến máy chủ xác thực!";
+        } finally {
+            // Trả lại trạng thái ban đầu cho nút bấm
+            btnSubmit.innerHTML = originalBtnText;
+            btnSubmit.disabled = false;
+        }
+    });
+
+    // Tự động kiểm tra: Nếu người dùng đã đăng nhập rồi mà quay lại trang login -> Đá thẳng vào trong
+    document.addEventListener("DOMContentLoaded", () => {
+        const token = localStorage.getItem('erp_token');
+        if (token) {
+            window.location.href = "pages/dashboard.html";
+        }
+    });
+
+    // =====================================================================
+    // NÚT CON MẮT — Toggle hiển thị mật khẩu (dùng cho cả login + modal đăng ký)
+    // Đảo type input password ↔ text và đổi icon eye-slash ↔ eye.
+    // =====================================================================
+    function dao_hien_mat_khau(inputId, buttonEl) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        const icon = buttonEl && buttonEl.querySelector ? buttonEl.querySelector('i') : null;
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        if (icon) {
+            icon.classList.toggle('fa-eye-slash', !isHidden);
+            icon.classList.toggle('fa-eye', isHidden);
+        }
+    }
+
+    // =====================================================================
+    // CAPTCHA — chống bot đăng ký tự động
+    // =====================================================================
+    let _dk_captcha_id = null;
+
+    async function tai_lai_captcha() {
+        const boxQ = document.getElementById('dk-captcha-question');
+        const inpA = document.getElementById('dk-captcha-answer');
+        const btnRefresh = document.getElementById('btn-refresh-captcha');
+        if (boxQ) boxQ.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sm opacity-60"></i>';
+        if (inpA) inpA.value = '';
+        if (btnRefresh) btnRefresh.disabled = true;
+
+        try {
+            const res = await fetch('http://localhost:3000/api/auth/captcha');
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            _dk_captcha_id = data.captchaId;
+            if (boxQ) boxQ.textContent = `${data.question} = ?`;
+        } catch (err) {
+            _dk_captcha_id = null;
+            if (boxQ) boxQ.innerHTML = '<span class="text-red-500 text-xs font-bold">Lỗi tải mã</span>';
+            console.warn('Không tải được captcha:', err);
+        } finally {
+            if (btnRefresh) btnRefresh.disabled = false;
+        }
+    }
+
+    // =====================================================================
+    // MODAL ĐĂNG KÝ TÀI KHOẢN
+    // =====================================================================
+    function mo_modal_dang_ky() {
+        const m = document.getElementById('modal-dang-ky');
+        if (!m) return;
+        // Reset form + error banner mỗi lần mở
+        const form = document.getElementById('form-dang-ky');
+        if (form) form.reset();
+        an_bao_loi_dang_ky();
+        // Lấy captcha mới mỗi lần mở modal — mã cũ có thể đã hết hạn hoặc đã dùng
+        tai_lai_captcha();
+        m.classList.remove('hidden');
+        setTimeout(() => {
+            const u = document.getElementById('dk-username');
+            if (u) u.focus();
+        }, 60);
+    }
+
+    function dong_modal_dang_ky() {
+        const m = document.getElementById('modal-dang-ky');
+        if (m) m.classList.add('hidden');
+    }
+
+    // Đóng modal khi bấm ra vùng nền đen
+    document.addEventListener('DOMContentLoaded', () => {
+        const modal = document.getElementById('modal-dang-ky');
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) dong_modal_dang_ky();
+            });
+        }
+        // Phím Esc để đóng modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') dong_modal_dang_ky();
+        });
+
+        // Gắn submit handler cho form đăng ký
+        const formDK = document.getElementById('form-dang-ky');
+        if (formDK) formDK.addEventListener('submit', xu_ly_dang_ky_tai_khoan);
+    });
+
+    function hien_bao_loi_dang_ky(msg) {
+        const box = document.getElementById('dk-error');
+        const txt = document.getElementById('dk-error-text');
+        if (txt) txt.innerText = msg;
+        if (box) {
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+        }
+    }
+    function an_bao_loi_dang_ky() {
+        const box = document.getElementById('dk-error');
+        if (box) {
+            box.classList.add('hidden');
+            box.classList.remove('flex');
+        }
+    }
+
+    async function xu_ly_dang_ky_tai_khoan(event) {
+        event.preventDefault();
+        an_bao_loi_dang_ky();
+
+        const username = document.getElementById('dk-username').value.trim().toLowerCase();
+        const fullname = document.getElementById('dk-fullname').value.trim();
+        const title    = document.getElementById('dk-title').value.trim();
+        const password = document.getElementById('dk-password').value;
+        const confirmPassword = document.getElementById('dk-confirm-password').value;
+        const captchaAnswer = document.getElementById('dk-captcha-answer').value.trim();
+
+        // Client-side pre-check trước khi bắn API (backend vẫn validate lại)
+        if (!/^[a-z0-9._]{3,30}$/.test(username)) {
+            return hien_bao_loi_dang_ky("Tên đăng nhập phải 3–30 ký tự, chỉ chữ thường / số / dấu chấm / gạch dưới.");
+        }
+        if (fullname.length < 2) {
+            return hien_bao_loi_dang_ky("Vui lòng nhập họ và tên (tối thiểu 2 ký tự).");
+        }
+        if (password.length < 6) {
+            return hien_bao_loi_dang_ky("Mật khẩu phải có tối thiểu 6 ký tự.");
+        }
+        if (password !== confirmPassword) {
+            return hien_bao_loi_dang_ky("Nhập lại mật khẩu không khớp!");
+        }
+        if (!_dk_captcha_id) {
+            return hien_bao_loi_dang_ky("Không có mã xác thực. Vui lòng bấm nút làm mới để lấy mã.");
+        }
+        if (!captchaAnswer) {
+            return hien_bao_loi_dang_ky("Vui lòng nhập kết quả phép tính xác thực!");
+        }
+
+        const btn = document.getElementById('btn-dk-submit');
+        const originalBtn = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Đang tạo tài khoản...</span>';
+            btn.disabled = true;
+        }
+
+        try {
+            const res = await fetch('http://localhost:3000/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username, fullname, title, password, confirmPassword,
+                    captchaId: _dk_captcha_id,
+                    captchaAnswer
+                })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                // Thành công: đóng modal, prefill username, hiện banner xanh trên form login
+                dong_modal_dang_ky();
+                const loginUser = document.getElementById('username');
+                if (loginUser) loginUser.value = username;
+                const loginPass = document.getElementById('password');
+                if (loginPass) { loginPass.value = ''; loginPass.focus(); }
+
+                const okBox = document.getElementById('success-message');
+                const okTxt = document.getElementById('success-message-text');
+                if (okTxt) okTxt.innerText = data.message || "Đăng ký tài khoản thành công! Vui lòng đăng nhập.";
+                if (okBox) {
+                    okBox.classList.remove('hidden');
+                    okBox.classList.add('flex');
+                }
+                // Ẩn banner đỏ lỗi login (nếu đang bật do lần thử trước)
+                const errBox = document.getElementById('error-message');
+                if (errBox) {
+                    errBox.classList.add('hidden');
+                    errBox.classList.remove('flex');
+                }
+            } else {
+                hien_bao_loi_dang_ky(data.error || "Không thể tạo tài khoản. Vui lòng thử lại.");
+                // Captcha là single-use → server đã xóa entry cũ dù đúng hay sai.
+                // Bất kỳ lỗi 4xx nào cũng cần cấp mã mới để user có thể thử lại.
+                tai_lai_captcha();
+            }
+        } catch (err) {
+            hien_bao_loi_dang_ky("Không thể kết nối đến máy chủ. Kiểm tra lại kết nối mạng.");
+            // Lỗi mạng: KHÔNG refresh captcha vì backend chưa touch entry — mã cũ vẫn còn dùng được.
+        } finally {
+            if (btn) {
+                btn.innerHTML = originalBtn;
+                btn.disabled = false;
+            }
+        }
+    }
+
+    // =====================================================================
+    // GATE các tính năng chưa triển khai (Quên mật khẩu / SSO)
+    // =====================================================================
+    function thong_bao_dang_phat_trien(tenChucNang) {
+        alert("🚧 Tính năng \"" + tenChucNang + "\" đang được triển khai.\n\nVui lòng liên hệ quản trị viên hệ thống để được hỗ trợ.");
+    }
+</script>
+
+<script src="theme.js"></script>
+</body>
+</html>

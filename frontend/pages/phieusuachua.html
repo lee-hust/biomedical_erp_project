@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Biomedical ERP - Lập Phiếu Sửa Chữa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+</head>
+<body class="bg-gray-100 dark:bg-[#0b1329] text-gray-800 dark:text-slate-200 min-h-screen flex items-center justify-center p-4 transition-colors duration-300">
+
+<div id="khu-vuc-in-phieu" class="w-full max-w-2xl bg-white dark:bg-slate-900/80 border border-gray-200 dark:border-slate-800 p-6 rounded-2xl shadow-2xl backdrop-blur-md space-y-6 transition-colors duration-300">
+
+    <div class="flex items-center justify-between border-b border-gray-200 dark:border-slate-800 pb-4">
+        <div class="flex items-center space-x-3">
+            <div class="p-2.5 bg-blue-100 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-xl">
+                <i class="fa-solid fa-screwdriver-wrench text-xl"></i>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white tracking-wide">Lập Phiếu Sửa Chữa Thiết Bị</h2>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Khai báo sự cố và khởi tạo tiến trình xử lý</p>
+            </div>
+        </div>
+
+        <button onclick="toggleDarkMode()" class="p-2.5 bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-amber-400 rounded-xl hover:bg-gray-200 dark:hover:bg-slate-700 transition shadow-sm flex items-center justify-center cursor-pointer" data-html2canvas-ignore="true">
+            <i class="fa-solid fa-sun text-sm" id="dark-mode-icon"></i>
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-1">
+            <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Mã thiết bị y tế (*)</label>
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-blue-600 dark:text-blue-400 font-mono font-bold text-xs">#</span>
+                <input type="text" id="phieu-ma-thiet-bi" readonly
+                       class="w-full pl-7 p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-blue-600 dark:text-blue-400 font-mono font-bold text-xs focus:outline-none transition-colors" placeholder="Đang tải mã...">
+            </div>
+        </div>
+
+        <div class="space-y-1">
+            <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tên thiết bị y tế</label>
+            <input type="text" id="phieu-ten-thiet-bi" readonly
+                   class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-gray-700 dark:text-gray-300 font-bold text-xs focus:outline-none transition-colors" placeholder="Đang tải tên thiết bị...">
+        </div>
+    </div>
+
+    <div class="space-y-2">
+        <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Khai báo sự cố (Tích chọn nhanh)</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 dark:bg-slate-950/40 p-4 rounded-xl border border-gray-200 dark:border-slate-800/80">
+
+            <label class="flex items-center space-x-3 p-2.5 bg-white dark:bg-slate-900/30 border border-gray-200 dark:border-slate-800/50 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800/40 transition group">
+                <input type="checkbox" name="chk-loi-thiet-bi" value="Hỏng nguồn / Mất nguồn hoàn toàn" class="w-4 h-4 rounded text-blue-600 cursor-pointer">
+                <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Hỏng nguồn / Mất nguồn</span>
+            </label>
+
+            <label class="flex items-center space-x-3 p-2.5 bg-white dark:bg-slate-900/30 border border-gray-200 dark:border-slate-800/50 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800/40 transition group">
+                <input type="checkbox" name="chk-loi-thiet-bi" value="Lỗi phần mềm / Treo màn hình đơ máy" class="w-4 h-4 rounded text-blue-600 cursor-pointer">
+                <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Lỗi phần mềm / Treo máy</span>
+            </label>
+
+            <label class="flex items-center space-x-3 p-2.5 bg-white dark:bg-slate-900/30 border border-gray-200 dark:border-slate-800/50 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800/40 transition group">
+                <input type="checkbox" name="chk-loi-thiet-bi" value="Hỏng màn hình hiển thị / Lỗi cảm ứng" class="w-4 h-4 rounded text-blue-600 cursor-pointer">
+                <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Lỗi màn hình / Sai cảm ứng</span>
+            </label>
+
+            <label class="flex items-center space-x-3 p-2.5 bg-white dark:bg-slate-900/30 border border-gray-200 dark:border-slate-800/50 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800/40 transition group">
+                <input type="checkbox" name="chk-loi-thiet-bi" value="Đến hạn kiểm định & bảo trì định kỳ" class="w-4 h-4 rounded text-blue-600 cursor-pointer">
+                <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Đến hạn bảo trì định kỳ</span>
+            </label>
+
+            <label class="flex items-center space-x-3 p-2.5 bg-white dark:bg-slate-900/30 border border-gray-200 dark:border-slate-800/50 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800/40 transition group">
+                <input type="checkbox" name="chk-loi-thiet-bi" value="Hư hỏng linh kiện cơ học / Khớp nối / Dây dẫn" class="w-4 h-4 rounded text-blue-600 cursor-pointer">
+                <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Hỏng linh kiện cơ học / Dây dẫn</span>
+            </label>
+
+            <label class="flex items-center space-x-3 p-2.5 bg-white dark:bg-slate-900/30 border border-gray-200 dark:border-slate-800/50 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800/40 transition group">
+                <input type="checkbox" name="chk-loi-thiet-bi" value="Sai số kết quả đo đạc / Cần hiệu chuẩn lại" class="w-4 h-4 rounded text-blue-600 cursor-pointer">
+                <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Sai số đo đạc / Cần hiệu chuẩn</span>
+            </label>
+        </div>
+
+        <div class="mt-3 pt-2">
+            <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Hoặc nhập chi tiết sự cố thực tế</label>
+            <textarea id="phieu-loi-khac" rows="2" class="w-full p-3 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-gray-800 dark:text-gray-300 font-medium text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" placeholder="Mô tả sự cố nếu không có trong danh sách trên..."></textarea>
+        </div>
+    </div>
+
+    <div class="space-y-4 pt-4 border-t border-gray-200 dark:border-slate-800/80">
+        <div class="space-y-2">
+            <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Hình thức xử lý (*)</label>
+            <div class="flex space-x-6 bg-gray-50 dark:bg-slate-950/40 p-3 rounded-xl border border-gray-200 dark:border-slate-800/80">
+                <label class="flex items-center space-x-2 cursor-pointer">
+                    <input type="radio" name="loai_xu_ly" value="Nội bộ" checked onchange="toggle_luong_xu_ly()" class="w-4 h-4 text-blue-600 cursor-pointer">
+                    <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">Nhân viên nội bộ</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer">
+                    <input type="radio" name="loai_xu_ly" value="Đối tác" onchange="toggle_luong_xu_ly()" class="w-4 h-4 text-blue-600 cursor-pointer">
+                    <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">Thuê đối tác ngoài</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+                <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Kỹ thuật viên / Phụ trách (*)</label>
+                <input type="text" id="phieu-ktv" required class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-gray-800 dark:text-gray-300 font-bold text-xs focus:outline-none transition-colors" placeholder="Nguyễn Văn A...">
+            </div>
+
+            <div class="space-y-1">
+                <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Chi phí sửa chữa nội bộ (VND)</label>
+                <input type="number" id="phieu-chi-phi" value="0" min="0" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-gray-800 dark:text-gray-300 font-bold text-xs focus:outline-none transition-colors">
+            </div>
+
+            <div class="space-y-1 sm:col-span-2 hidden" id="khung-chon-doi-tac">
+                <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Chọn đối tác bảo trì (*)</label>
+                <select id="phieu-ma-doi-tac" class="w-full p-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-gray-800 dark:text-gray-300 font-bold text-xs focus:outline-none transition-colors">
+                    <option value="">-- Đang tải danh sách đối tác... --</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-slate-800" data-html2canvas-ignore="true">
+        <button type="button" onclick="window.history.back()" class="px-4 py-2.5 bg-gray-200 dark:bg-slate-800 hover:bg-gray-300 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 text-xs font-bold rounded-xl transition-colors shadow-sm cursor-pointer flex items-center space-x-1">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Quay lại</span>
+        </button>
+
+        <div class="flex space-x-3">
+            <button type="button" onclick="xuat_phieu_pdf()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all shadow-md cursor-pointer flex items-center space-x-1.5" title="Mẹo: Nên chuyển sang chế độ Sáng (Light Mode) trước khi xuất PDF để in đẹp nhất">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Xuất PDF</span>
+            </button>
+            <button type="button" onclick="luu_phieu_sua_chua_doc_lap_v2()" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-blue-500/20 cursor-pointer flex items-center space-x-1.5">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Hoàn thành phiếu</span>
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script src="../theme.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const maThietBiChuyenSang = localStorage.getItem('thiet_bi_cho_sua');
+        if (!maThietBiChuyenSang) {
+            alert("Không tìm thấy thông tin thiết bị cần lập phiếu! Hệ thống sẽ quay lại trang danh sách.");
+            window.location.href = 'thietbi.html';
+            return;
+        }
+
+        document.getElementById('phieu-ma-thiet-bi').value = maThietBiChuyenSang;
+
+        try {
+            const res = await fetch(`http://localhost:3000/api/thietbi/thong-tin-sua-doc-lap?ma=${maThietBiChuyenSang}`);
+            if (!res.ok) throw new Error("Không thể tải thông tin chi tiết");
+            const data = await res.json();
+            if (data && data.ten_thiet_bi) {
+                document.getElementById('phieu-ten-thiet-bi').value = data.ten_thiet_bi;
+            } else {
+                document.getElementById('phieu-ten-thiet-bi').value = "Thiết bị chưa rõ tên";
+            }
+        } catch (err) {
+            console.error("❌ Sự cố tải thông tin tên thiết bị:", err);
+            document.getElementById('phieu-ten-thiet-bi').value = "Lỗi kết nối máy chủ";
+        }
+    });
+
+    // Hàm lưu phiếu sửa chữa tải file PDF chuẩn bảo mật browser
+    async function luu_phieu_sua_chua_doc_lap_v2() {
+        const maTB = document.getElementById('phieu-ma-thiet-bi').value;
+        const loaiXuLy = document.querySelector('input[name="loai_xu_ly"]:checked').value;
+        const tenKTV = document.getElementById('phieu-ktv').value.trim();
+        const chiPhi = document.getElementById('phieu-chi-phi').value || 0;
+
+        let maDoiTac = null;
+        if (loaiXuLy === 'Đối tác') {
+            const selectDoiTac = document.getElementById('phieu-ma-doi-tac');
+            if (selectDoiTac) maDoiTac = selectDoiTac.value;
+            if (!maDoiTac) return alert("Vui lòng chọn Đối tác thực hiện từ danh sách!");
+        }
+
+        if (!tenKTV) return alert("Vui lòng nhập tên Kỹ thuật viên / Người phụ trách!");
+
+        const cacOChecked = document.querySelectorAll('input[name="chk-loi-thiet-bi"]:checked');
+        const loiKhac = document.getElementById('phieu-loi-khac').value.trim();
+
+        let mangLoi = Array.from(cacOChecked).map(cb => cb.value);
+        if (loiKhac) mangLoi.push(loiKhac);
+
+        if (mangLoi.length === 0) {
+            return alert("Vui lòng tích chọn hoặc tự nhập thủ công ít nhất một lỗi thiết bị!");
+        }
+
+        const chuoiDanhSachLoi = mangLoi.join('; ');
+
+        try {
+            const btnSubmit = document.querySelector('button[onclick="luu_phieu_sua_chua_doc_lap_v2()"]');
+            const originalText = btnSubmit.innerHTML;
+
+            // 1. Ghi nhận dữ liệu lên Máy chủ API Node.js / PostgreSQL
+            btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i><span> Đang lưu dữ liệu...</span>`;
+            btnSubmit.disabled = true;
+
+            const res = await fetch('http://localhost:3000/api/thietbi/hoan-thanh-sua-chua', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ma_phieu_sua: 'PSC-' + Date.now(),
+                    ma_thiet_bi: maTB,
+                    noi_dung_sua: chuoiDanhSachLoi,
+                    loai_xu_ly: loaiXuLy,
+                    ky_thuat_vien: tenKTV,
+                    ma_doi_tac: maDoiTac,
+                    chi_phi: chiPhi
+                })
+            });
+
+            const ketQua = await res.json();
+            if (!res.ok) {
+                btnSubmit.innerHTML = originalText;
+                btnSubmit.disabled = false;
+                return alert(ketQua.error || "Có lỗi xảy ra khi lưu phiếu");
+            }
+
+            // 2. Kích hoạt luồng Cưỡng bách tải xuống file PDF (Bypass trình duyệt chặn file)
+            btnSubmit.innerHTML = `<i class="fa-solid fa-file-pdf fa-bounce text-amber-400 mr-2"></i><span> Đang xuất PDF...</span>`;
+
+            const phieuContainer = document.getElementById('khu-vuc-in-phieu');
+            const opt = {
+                margin:       0.3,
+                filename:     `Phieu_Sua_Chua_${maTB}.pdf`,
+                image:        { type: 'jpeg', quality: 1 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Biến đổi cấu trúc HTML thành dữ liệu nhị phân Blob mượt mà
+            const pdfBlob = await html2pdf().set(opt).from(phieuContainer).output('blob');
+
+            // Tạo một đường dẫn ảo tạm thời trỏ thẳng vào vùng nhớ chứa file PDF
+            const urlTaiFileVaoBoNho = window.URL.createObjectURL(pdfBlob);
+
+            // Giả lập một thẻ <a> ẩn để kích hoạt luồng tải cưỡng bách thuần túy của hệ điều hành
+            const theLinkAn = document.createElement('a');
+            theLinkAn.href = urlTaiFileVaoBoNho;
+            theLinkAn.download = `Phieu_Sua_Chua_${maTB}.pdf`;
+            document.body.appendChild(theLinkAn);
+            theLinkAn.click(); // Kích hoạt lệnh tải vật lý
+
+            // Thu dọn bộ nhớ trình duyệt sau khi tải xong nhằm tối ưu hiệu năng máy tính
+            document.body.removeChild(theLinkAn);
+            window.URL.revokeObjectURL(urlTaiFileVaoBoNho);
+
+            // 3. Thông báo hoàn tất toàn vẹn quy trình
+            alert("Thành công: " + ketQua.message + "\nTệp PDF phiếu sửa chữa đã được ép tải xuống thư mục Downloads của thiết bị!");
+
+            localStorage.removeItem('thiet_bi_cho_sua');
+            window.location.href = 'thietbi.html';
+
+        } catch (err) {
+            console.error("❌ Sự cố luồng liên hoàn tạo và tải PDF:", err);
+            alert("Hệ thống đã lưu thông tin vào DB, tuy nhiên trình duyệt chặn quyền tự động xuất PDF. Hãy kiểm tra lại thanh cài đặt bảo mật!");
+        }
+    }
+
+    function toggle_luong_xu_ly() {
+        const loai = document.querySelector('input[name="loai_xu_ly"]:checked').value;
+        const khungDoiTac = document.getElementById('khung-chon-doi-tac');
+        if (loai === 'Đối tác') {
+            khungDoiTac.classList.remove('hidden');
+            tai_danh_sach_doi_tac_phieu();
+        } else {
+            khungDoiTac.classList.add('hidden');
+        }
+    }
+
+    async function tai_danh_sach_doi_tac_phieu() {
+        try {
+            const res = await fetch('http://localhost:3000/api/baotri/danh-sach-chon');
+            const data = await res.json();
+            const select = document.getElementById('phieu-ma-doi-tac');
+            select.innerHTML = '<option value="">-- Chọn nhà cung cấp xử lý --</option>';
+            data.forEach(dt => {
+                select.innerHTML += `<option value="${dt.ma_doi_tac}">${dt.ten_cong_ty}</option>`;
+            });
+        } catch (err) {
+            console.error("Lỗi tải đối tác:", err);
+        }
+    }
+
+    // Hàm xuất file PDF thông minh
+    function xuat_phieu_pdf() {
+        const phieuContainer = document.getElementById('khu-vuc-in-phieu');
+        const maTB = document.getElementById('phieu-ma-thiet-bi').value || 'Unknown';
+
+        const opt = {
+            margin:       0.3,
+            filename:     `Phieu_Sua_Chua_${maTB}.pdf`,
+            image:        { type: 'jpeg', quality: 1 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+
+        // Gợi ý nhỏ gọn: Báo cho người dùng nếu họ đang ở Dark Mode
+        if(document.documentElement.classList.contains('dark')) {
+            alert("Gợi ý: Phiếu PDF sẽ được in kèm nền tối. Nếu muốn bản in giấy rõ nét hơn, bạn có thể ấn nút Mặt trời (Sáng) ở góc phải trước khi xuất PDF nhé!");
+        }
+
+        html2pdf().set(opt).from(phieuContainer).save();
+    }
+</script>
+</body>
+</html>

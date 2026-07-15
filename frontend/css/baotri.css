@@ -1,0 +1,313 @@
+/* ============================================================
+   BẢO TRÌ (Maintenance) — page-specific polish
+   Load order:  global.css  →  variations.css  →  baotri.css
+
+   Định nghĩa lớp component .tb-* nhất quán với thietbi.css /
+   vattu.css để baotri.html tự đủ style. Phụ thuộc: biến CSS
+   trong global.css (--dur-*, --ease-*) và tiện ích .kpi-shine /
+   .stagger / .status-row-* / .lift-hover trong variations.css.
+
+   Điểm khác biệt so với 2 file sibling:
+   • .tb-table áp `table-layout: fixed` + ellipsis theo spec.
+   • .status-tip PROJECT XUỐNG DƯỚI mặc định (an toàn cho dòng
+     đầu tiên — không đâm vào thead). Dòng cuối cùng tự flip
+     ngược lên trên qua :last-child.
+   • Thoát khỏi bug clipping: `.tb-table` KHÔNG dùng
+     overflow: hidden trên trục dọc — chỉ overflow-x cho scroll
+     ngang, nên tooltip vượt ra ngoài dưới không bị cắt.
+   ============================================================ */
+
+/* ---------- 1. PAGE HERO — gradient title ---------- */
+
+.tb-title {
+    letter-spacing: -0.02em;
+    background: linear-gradient(115deg, #0f172a 0%, #1d4ed8 42%, #0ea5e9 78%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+.dark .tb-title {
+    background: linear-gradient(120deg, #ffffff 0%, #93c5fd 55%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.tb-title::after {
+    content: ""; display: block;
+    width: 56px; height: 3px; margin-top: 8px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #0064e0, #22d3ee);
+    box-shadow: 0 0 14px rgba(0, 100, 224, 0.55);
+}
+
+/* ---------- 2. KPI CARDS — mirror tb-* system (phòng khi thêm KPI về sau) ---------- */
+
+.tb-kpi {
+    position: relative;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    padding: 20px;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+        transform var(--dur-base) var(--ease-spring),
+        box-shadow var(--dur-base) var(--ease-out-soft),
+        border-color var(--dur-base) var(--ease-out-soft);
+    will-change: transform;
+}
+.dark .tb-kpi { background: #1e293b; border-color: #334155; }
+.tb-kpi > *  { position: relative; z-index: 1; }
+
+.tb-kpi::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(130% 70% at 100% 0%, var(--tb-kpi-halo, rgba(0,100,224,0.10)), transparent 60%);
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out-soft);
+    z-index: 0;
+    pointer-events: none;
+}
+.tb-kpi:hover::after { opacity: 1; }
+
+.tb-kpi:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 44px -22px var(--tb-kpi-shadow, rgba(15, 23, 42, 0.35));
+}
+.dark .tb-kpi:hover { box-shadow: 0 22px 50px -18px var(--tb-kpi-shadow-dark, rgba(0, 0, 0, 0.6)); }
+
+.tb-kpi--info    { --tb-kpi-halo: rgba(59, 130, 246, 0.12); --tb-kpi-shadow: rgba(59, 130, 246, 0.35); --tb-kpi-shadow-dark: rgba(59, 130, 246, 0.4); }
+.tb-kpi--asset   { --tb-kpi-halo: rgba(147, 51, 234, 0.12); --tb-kpi-shadow: rgba(147, 51, 234, 0.35); --tb-kpi-shadow-dark: rgba(147, 51, 234, 0.4); }
+.tb-kpi--success { --tb-kpi-halo: rgba(16, 185, 129, 0.14); --tb-kpi-shadow: rgba(16, 185, 129, 0.35); --tb-kpi-shadow-dark: rgba(16, 185, 129, 0.4); }
+.tb-kpi--warning { --tb-kpi-halo: rgba(245, 158, 11, 0.18); --tb-kpi-shadow: rgba(245, 158, 11, 0.40); --tb-kpi-shadow-dark: rgba(245, 158, 11, 0.45); }
+.tb-kpi--danger  { --tb-kpi-halo: rgba(244, 63,  94, 0.18); --tb-kpi-shadow: rgba(244, 63,  94, 0.40); --tb-kpi-shadow-dark: rgba(244, 63,  94, 0.45); }
+
+.tb-kpi--danger  { box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.18), 0 12px 32px -22px rgba(244, 63, 94, 0.45); }
+.tb-kpi--warning { box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.18), 0 12px 32px -22px rgba(245, 158, 11, 0.35); }
+.dark .tb-kpi--danger  { box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.28), 0 12px 34px -18px rgba(244, 63, 94, 0.55); }
+.dark .tb-kpi--warning { box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.28), 0 12px 34px -18px rgba(245, 158, 11, 0.45); }
+
+.tb-kpi__value {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    transition: color var(--dur-base) var(--ease-out-soft);
+}
+.tb-kpi__icon {
+    width: 36px; height: 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+    transition: transform var(--dur-base) var(--ease-spring);
+}
+.tb-kpi:hover .tb-kpi__icon { transform: rotate(-6deg) scale(1.06); }
+
+/* ---------- 3. DATA TABLE — fixed layout + ellipsis (theo spec) ---------- */
+
+/* Container: overflow-x cho scroll ngang, KHÔNG overflow-y — tooltip
+   thoát ra ngoài đáy vẫn hiển thị được. Border radius vẫn giữ. */
+.tb-table {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    overflow-x: auto;
+    overflow-y: visible;
+}
+.dark .tb-table { background: #1e293b; border-color: #334155; }
+
+/* Bảng bên trong: fixed layout + border-collapse cho grid razor-sharp */
+.tb-table table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+/* Thead sticky + glass */
+.tb-table thead {
+    background: rgba(248, 250, 252, 0.9);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    position: sticky; top: 0;
+    z-index: 5;
+}
+.dark .tb-table thead { background: rgba(15, 23, 42, 0.7); }
+
+.tb-table th {
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    font-weight: 800;
+    padding: 14px 20px;
+    text-align: left;
+}
+.dark .tb-table th { color: #94a3b8; }
+
+/* Ellipsis rules cho td — text dài tự cắt gọn không vỡ layout.
+   Ô nào cần wrap thì override bằng .cell-wrap dưới đây. */
+.tb-table td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Escape hatch: cho phép ô có nhiều dòng (VD: ngày BĐ / ngày KT xếp dọc) */
+.tb-table td.cell-wrap {
+    overflow: visible;
+    white-space: normal;
+}
+
+/* Row transitions — impeccable-style spring */
+.tb-table tbody tr {
+    transition:
+        background-color var(--dur-base) var(--ease-out-soft),
+        transform       var(--dur-base) var(--ease-spring);
+}
+.tb-table tbody tr:hover {
+    background-color: rgba(0, 100, 224, 0.04);
+    transform: translateX(2px);
+}
+.dark .tb-table tbody tr:hover { background-color: rgba(59, 130, 246, 0.08); }
+
+/* ---------- 4. SUB-TAB HEADERS (sliding underline) ---------- */
+
+.tb-subtab {
+    position: relative;
+    cursor: pointer;
+    padding-bottom: 8px;
+    transition: color var(--dur-base) var(--ease-out-soft);
+}
+.tb-subtab::after {
+    content: ""; position: absolute; left: 0; right: 100%; bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, #0064e0, #22d3ee);
+    border-radius: 2px;
+    transition: right var(--dur-base) var(--ease-spring);
+}
+.tb-subtab:hover::after,
+.tb-subtab.is-active::after { right: 0; }
+.tb-subtab.is-active { color: #0064e0; font-weight: 800; }
+.dark .tb-subtab.is-active { color: #60a5fa; }
+
+/* ---------- 5. STATUS DOT + SPRING TOOLTIP (đã fix clipping row đầu) ----------
+   Chấm màu tối giản thay cho badge chữ, có tooltip theo spring easing.
+   Chiến lược chống clipping:
+   • Mặc định tooltip project XUỐNG DƯỚI dot → dòng đầu tiên không bao giờ
+     đâm vào thead sticky.
+   • Dòng CUỐI CÙNG (:last-child) tự flip ngược lên trên để không rơi ra
+     ngoài đáy container.
+   • Cell hover được nâng z-index (isolation + z-50) đè lên thead.
+   Theme-aware: light → nền slate tối / chữ sáng; dark → ngược lại.        */
+
+.status-dot-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    cursor: help;
+    outline: none;
+    /* Isolation tạo stacking context riêng cho cell → z-index của tooltip
+       không bị context cha bóp; hoạt động phối hợp với hover:z-50 trên td. */
+    isolation: isolate;
+}
+
+.status-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    display: inline-block;
+    transition: transform var(--dur-base) var(--ease-spring);
+}
+.status-dot-wrap:hover .status-dot,
+.status-dot-wrap:focus-visible .status-dot { transform: scale(1.25); }
+
+/* MẶC ĐỊNH: tooltip xuất hiện BÊN DƯỚI dot (an toàn cho dòng đầu tiên) */
+.status-tip {
+    position: absolute;
+    top: calc(100% + 9px);
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%) translateY(-4px) scale(0.96);
+    transform-origin: top center;
+    white-space: nowrap;
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    background: #0f172a;
+    color: #f8fafc;
+    box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 60;
+    transition:
+        opacity var(--dur-base) var(--ease-out-soft),
+        transform var(--dur-base) var(--ease-spring);
+}
+/* Mũi nhọn tam giác — chỉ NGƯỢC LÊN vì tooltip nằm dưới dot */
+.status-tip::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-bottom-color: #0f172a;
+}
+
+.status-dot-wrap:hover .status-tip,
+.status-dot-wrap:focus-visible .status-tip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* DÒNG CUỐI: flip tooltip lên trên để không rơi ra ngoài đáy container */
+.tb-table tbody tr:last-child .status-tip {
+    top: auto;
+    bottom: calc(100% + 9px);
+    transform-origin: bottom center;
+    transform: translateX(-50%) translateY(4px) scale(0.96);
+}
+.tb-table tbody tr:last-child .status-tip::after {
+    bottom: auto;
+    top: 100%;
+    border-bottom-color: transparent;
+    border-top-color: #0f172a;
+}
+.tb-table tbody tr:last-child .status-dot-wrap:hover .status-tip,
+.tb-table tbody tr:last-child .status-dot-wrap:focus-visible .status-tip {
+    transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* Z-INDEX ESCALATION: khi hover vào ô Trạng thái, cell được nâng lên trên
+   thead sticky (z-index:5) và các row khác. Không dùng overflow ở đây vì
+   overflow:hidden sẽ cắt tooltip — mà chỉ nâng stacking context. */
+.tb-table tbody td:has(.status-dot-wrap) {
+    position: relative;
+    z-index: 1;
+}
+.tb-table tbody td:has(.status-dot-wrap:hover),
+.tb-table tbody td:has(.status-dot-wrap:focus-visible) {
+    z-index: 60;
+}
+
+/* Dark mode tooltip: nền sáng, chữ slate đậm — tương phản razor-sharp */
+.dark .status-tip {
+    background: #f1f5f9;
+    color: #0f172a;
+    box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.65);
+}
+.dark .status-tip::after { border-bottom-color: #f1f5f9; }
+.dark .tb-table tbody tr:last-child .status-tip::after {
+    border-top-color: #f1f5f9;
+    border-bottom-color: transparent;
+}
+
+/* ---------- 6. CUSTOM SCROLLBAR ---------- */
+
+.custom-scrollbar::-webkit-scrollbar        { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track  { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb  { background: linear-gradient(180deg, #cbd5e1, #94a3b8); border-radius: 4px; }
+.dark .custom-scrollbar::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #475569, #334155); }

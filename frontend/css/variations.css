@@ -1,0 +1,398 @@
+/* ============================================================
+   VARIATIONS — reusable "điểm nhấn" utilities
+   Glow accents, pulse loops, glassmorphism, physics-based lift.
+   Load after global.css, before page-specific CSS.
+   ============================================================ */
+
+/* ---------- 1. GLOW ACCENTS (critical / warning / success) ---------- */
+
+.glow-danger {
+    box-shadow:
+        0 0 0 1px rgba(244, 63, 94, 0.35),
+        0 6px 22px -8px rgba(244, 63, 94, 0.55),
+        0 0 32px -6px rgba(244, 63, 94, 0.35);
+    border-color: rgba(244, 63, 94, 0.45) !important;
+}
+.dark .glow-danger {
+    box-shadow:
+        0 0 0 1px rgba(244, 63, 94, 0.5),
+        0 8px 26px -6px rgba(244, 63, 94, 0.55),
+        0 0 40px -4px rgba(244, 63, 94, 0.4);
+}
+
+.glow-warning {
+    box-shadow:
+        0 0 0 1px rgba(245, 158, 11, 0.35),
+        0 6px 22px -8px rgba(245, 158, 11, 0.5),
+        0 0 30px -6px rgba(245, 158, 11, 0.3);
+    border-color: rgba(245, 158, 11, 0.45) !important;
+}
+.dark .glow-warning {
+    box-shadow:
+        0 0 0 1px rgba(245, 158, 11, 0.5),
+        0 8px 26px -6px rgba(245, 158, 11, 0.5),
+        0 0 40px -4px rgba(245, 158, 11, 0.35);
+}
+
+.glow-success {
+    box-shadow:
+        0 0 0 1px rgba(16, 185, 129, 0.3),
+        0 6px 20px -10px rgba(16, 185, 129, 0.45);
+    border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+/* ---------- 2. PULSE LOOPS (heartbeat for critical states) ---------- */
+
+@keyframes pulse-critical-halo {
+    0%, 100% {
+        box-shadow:
+            0 0 0 1px rgba(244, 63, 94, 0.4),
+            0 0 24px -6px rgba(244, 63, 94, 0.4);
+    }
+    50% {
+        box-shadow:
+            0 0 0 3px rgba(244, 63, 94, 0.15),
+            0 0 40px -2px rgba(244, 63, 94, 0.7);
+    }
+}
+.pulse-critical { animation: pulse-critical-halo 2.4s var(--ease-out-soft) infinite; }
+
+@keyframes pulse-warning-halo {
+    0%, 100% {
+        box-shadow:
+            0 0 0 1px rgba(245, 158, 11, 0.35),
+            0 0 22px -6px rgba(245, 158, 11, 0.4);
+    }
+    50% {
+        box-shadow:
+            0 0 0 3px rgba(245, 158, 11, 0.14),
+            0 0 36px -2px rgba(245, 158, 11, 0.6);
+    }
+}
+.pulse-warning { animation: pulse-warning-halo 3s var(--ease-out-soft) infinite; }
+
+@keyframes soft-breathe {
+    0%, 100% { opacity: 0.95; }
+    50%      { opacity: 0.75; }
+}
+.breathe { animation: soft-breathe 3.5s var(--ease-out-soft) infinite; }
+
+/* ---------- 3. GLASSMORPHISM & CONTRAST OVERLAYS ---------- */
+
+.glass-panel {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.dark .glass-panel {
+    background: rgba(30, 41, 59, 0.68);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.glass-header {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.dark .glass-header {
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---------- 4. PHYSICS-BASED HOVER LIFT ---------- */
+
+.lift-hover {
+    transition: transform var(--dur-base) var(--ease-spring),
+                box-shadow var(--dur-base) var(--ease-out-soft),
+                border-color var(--dur-base) var(--ease-out-soft);
+    will-change: transform;
+}
+.lift-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px -18px rgba(15, 23, 42, 0.28);
+}
+.dark .lift-hover:hover {
+    box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.6);
+}
+
+.press-hover:active { transform: translateY(0) scale(0.985); transition-duration: 90ms; }
+
+/* ---------- 5. KPI SHINE (subtle diagonal sweep on hover) ---------- */
+
+.kpi-shine { position: relative; overflow: hidden; isolation: isolate; }
+.kpi-shine::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+    transform: translateX(-110%);
+    transition: transform 900ms var(--ease-out-soft);
+    pointer-events: none; z-index: 1;
+}
+.kpi-shine:hover::before { transform: translateX(110%); }
+.dark .kpi-shine::before { background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.09) 50%, transparent 70%); }
+
+/* ---------- 6. FADE-IN ENTRANCE (for JS-injected rows) ---------- */
+
+@keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fade-in-up 380ms var(--ease-out-soft) both; }
+
+.stagger > * { animation: fade-in-up 420ms var(--ease-out-soft) both; }
+.stagger > *:nth-child(1) { animation-delay: 40ms; }
+.stagger > *:nth-child(2) { animation-delay: 90ms; }
+.stagger > *:nth-child(3) { animation-delay: 140ms; }
+.stagger > *:nth-child(4) { animation-delay: 190ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(n+6) { animation-delay: 290ms; }
+
+/* ---------- 7. GRADIENT ACCENT BORDERS ---------- */
+
+.accent-bar-danger  { position: relative; }
+.accent-bar-danger::before {
+    content: ""; position: absolute; left: 0; top: 12%; bottom: 12%;
+    width: 4px; border-radius: 4px;
+    background: linear-gradient(180deg, #f43f5e, #ef4444);
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
+}
+.accent-bar-warning::before { background: linear-gradient(180deg, #f59e0b, #d97706); box-shadow: 0 0 12px rgba(245, 158, 11, 0.5); }
+.accent-bar-success::before { background: linear-gradient(180deg, #10b981, #059669); box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); }
+
+/* ============================================================
+   8. BREAKING-NEWS TICKER — fixed bottom, marquee scroll
+   Global component. Include on any page by adding the markup
+   and loading js/ticker.js.
+   ============================================================ */
+
+/* Reserve gutter at the bottom of any page that mounts a ticker
+   so the ticker never overlays the last row of content. */
+body:has(.ticker-bar) { padding-bottom: 32px; }
+
+.ticker-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 50;
+    height: 32px;
+    display: flex;
+    align-items: stretch;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(10px) saturate(160%);
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    box-shadow: 0 -10px 30px -14px rgba(0, 0, 0, 0.6);
+    color: #fbbf24; /* amber-400 */
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    overflow: hidden;
+}
+
+/* Left "LIVE" chip — high-contrast focal point, non-scrolling */
+.ticker-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px 0 18px;
+    background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+.ticker-label-dot {
+    width: 8px; height: 8px; border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+    animation: pulse-critical-halo 1.6s var(--ease-out-soft) infinite;
+}
+
+/* Right-side viewport — masked edges for a cinematic fade */
+.ticker-viewport {
+    flex: 1 1 auto;
+    position: relative;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 40px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 40px), transparent 100%);
+}
+
+.ticker-track {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    padding-left: 24px;
+    white-space: nowrap;
+    /* linear timing = uniform scroll speed. Duration is set from JS
+       so speed stays constant regardless of number of alerts. */
+    animation: marquee-scroll 60s linear infinite;
+    will-change: transform;
+    transform: translateZ(0); /* promote to GPU layer — no jitter on hi-DPI */
+}
+
+.ticker-item {
+    display: inline-flex;
+    align-items: center;
+    padding-right: 6px;
+    color: #fde68a;   /* amber-200 — softer default */
+    transition: color var(--dur-base) var(--ease-out-soft);
+}
+.ticker-item strong,
+.ticker-item .ticker-tag {
+    color: #fbbf24;   /* amber-400 highlight */
+    font-weight: 800;
+}
+.ticker-item .ticker-sep {
+    display: inline-block;
+    margin: 0 22px;
+    color: rgba(251, 191, 36, 0.35);
+    font-weight: 900;
+}
+
+/* Category tint — coloured by leading emoji tag */
+.ticker-item.tone-critical { color: #fca5a5; }
+.ticker-item.tone-critical strong { color: #ef4444; }
+.ticker-item.tone-fault    { color: #fda4af; }
+.ticker-item.tone-fault    strong { color: #f43f5e; }
+.ticker-item.tone-warning  { color: #fcd34d; }
+.ticker-item.tone-warning  strong { color: #f59e0b; }
+.ticker-item.tone-info     { color: #93c5fd; }
+.ticker-item.tone-info     strong { color: #60a5fa; }
+
+/* Pause smoothly when a technician hovers to read a specific message.
+   The transform inertia + color highlight together deliver the
+   "elegant pause" feel — the animation itself simply halts, but the
+   easing on colour/opacity keeps the transition tactile. */
+.ticker-bar:hover .ticker-track { animation-play-state: paused; }
+.ticker-bar:hover .ticker-item  { color: #fef3c7; }
+.ticker-bar:hover              { background: rgba(15, 23, 42, 0.98); }
+
+@keyframes marquee-scroll {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Reduced-motion: no scroll, just show the first alert statically. */
+@media (prefers-reduced-motion: reduce) {
+    .ticker-track { animation: none; transform: none; }
+}
+
+/* ============================================================
+   TICKER — LIGHT MODE VARIANT
+   Premium subtle bar. Amber tags on slate backdrop with a
+   near-invisible glass overlay. Overrides scoped under
+   html:not(.dark) so dark-mode rules above stay authoritative.
+   ============================================================ */
+
+html:not(.dark) .ticker-bar {
+    background: rgba(248, 250, 252, 0.92);   /* slate-50/92 */
+    border-top: 1px solid rgba(148, 163, 184, 0.35);
+    color: #1e293b;
+    box-shadow: 0 -10px 30px -18px rgba(15, 23, 42, 0.15);
+}
+
+html:not(.dark) .ticker-label {
+    background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+    color: #ffffff;
+}
+
+html:not(.dark) .ticker-viewport {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 40px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 40px), transparent 100%);
+}
+
+html:not(.dark) .ticker-item                     { color: #475569; }
+html:not(.dark) .ticker-item strong,
+html:not(.dark) .ticker-item .ticker-tag         { color: #92400e; }
+html:not(.dark) .ticker-item .ticker-sep         { color: rgba(148, 163, 184, 0.55); }
+
+html:not(.dark) .ticker-item.tone-critical       { color: #b91c1c; }
+html:not(.dark) .ticker-item.tone-critical strong{ color: #991b1b; }
+html:not(.dark) .ticker-item.tone-fault          { color: #be123c; }
+html:not(.dark) .ticker-item.tone-fault strong   { color: #9f1239; }
+html:not(.dark) .ticker-item.tone-warning        { color: #b45309; }
+html:not(.dark) .ticker-item.tone-warning strong { color: #92400e; }
+html:not(.dark) .ticker-item.tone-info           { color: #1d4ed8; }
+html:not(.dark) .ticker-item.tone-info strong    { color: #1e40af; }
+
+html:not(.dark) .ticker-bar:hover                { background: rgba(255, 255, 255, 0.98); }
+html:not(.dark) .ticker-bar:hover .ticker-item   { color: #0f172a; }
+
+/* ============================================================
+   9. STATUS-ROW UNDERLAYS — shared by thietbi & vattu data grids
+   Attached from JS: .status-row-critical / .status-row-warning
+   Soft-pulsing tinted background + neon left rail. Pauses on
+   hover so the row is readable at rest.
+
+   ⚠️ TABLE-LAYOUT SAFETY: never attach ::before/::after to a
+   <tr>. The pseudo box gets wrapped in an ANONYMOUS TABLE CELL,
+   which silently shifts every real <td> one column to the right
+   (the "left-shift/misalignment" bug). The neon rail therefore
+   lives on the row's FIRST <td> — pseudos inside a cell are
+   plain in-flow boxes and cannot disturb the column grid.
+   ============================================================ */
+
+.status-row-critical {
+    background: linear-gradient(90deg, rgba(244, 63, 94, 0.07) 0%, rgba(244, 63, 94, 0.02) 40%, transparent 100%);
+    animation: row-pulse-critical 3s var(--ease-out-soft) infinite;
+}
+.dark .status-row-critical {
+    background: linear-gradient(90deg, rgba(244, 63, 94, 0.13) 0%, rgba(244, 63, 94, 0.05) 40%, transparent 100%);
+}
+.status-row-critical > td:first-child { position: relative; }
+.status-row-critical > td:first-child::before {
+    content: ""; position: absolute; left: 0; top: 15%; bottom: 15%;
+    width: 3px;
+    background: linear-gradient(180deg, #f43f5e, #dc2626);
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
+    border-radius: 0 3px 3px 0;
+}
+
+.status-row-warning {
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.07) 0%, rgba(245, 158, 11, 0.02) 40%, transparent 100%);
+    animation: row-pulse-warning 3.6s var(--ease-out-soft) infinite;
+}
+.dark .status-row-warning {
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0.04) 40%, transparent 100%);
+}
+.status-row-warning > td:first-child { position: relative; }
+.status-row-warning > td:first-child::before {
+    content: ""; position: absolute; left: 0; top: 15%; bottom: 15%;
+    width: 3px;
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    border-radius: 0 3px 3px 0;
+}
+
+@keyframes row-pulse-critical {
+    0%, 100% { background-color: transparent; }
+    50%      { background-color: rgba(244, 63, 94, 0.05); }
+}
+@keyframes row-pulse-warning {
+    0%, 100% { background-color: transparent; }
+    50%      { background-color: rgba(245, 158, 11, 0.05); }
+}
+
+.dark .status-row-critical { animation-name: row-pulse-critical-dark; }
+.dark .status-row-warning  { animation-name: row-pulse-warning-dark;  }
+@keyframes row-pulse-critical-dark {
+    0%, 100% { background-color: rgba(244, 63, 94, 0.03); }
+    50%      { background-color: rgba(244, 63, 94, 0.09); }
+}
+@keyframes row-pulse-warning-dark {
+    0%, 100% { background-color: rgba(245, 158, 11, 0.03); }
+    50%      { background-color: rgba(245, 158, 11, 0.09); }
+}
+
+/* Hover keeps a steady, non-pulsing background for readability. */
+.status-row-critical:hover,
+.status-row-warning:hover { animation-play-state: paused; }

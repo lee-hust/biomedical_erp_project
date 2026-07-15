@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truy Xuất Thông Tin Tài Sản - Vật Tư</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-[#081325] text-slate-200 font-sans min-h-screen flex flex-col justify-between p-4">
+
+<div class="bg-[#0f1b31] rounded-2xl border border-slate-800/80 p-5 shadow-2xl w-full max-w-md mx-auto my-auto space-y-5">
+
+    <div class="flex items-start space-x-4">
+        <div id="dynamic-icon" class="w-12 h-12 rounded-xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0 shadow-inner">
+            <i class="fa-solid fa-microscope text-xl"></i>
+        </div>
+        <div class="space-y-1 overflow-hidden">
+                <span id="txt-phan-loai" class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20 tracking-wider uppercase">
+                    ĐANG KIỂM TRA
+                </span>
+            <h2 id="txt-ten-tai-san" class="text-base font-bold text-white leading-snug break-words">Đang tải dữ liệu...</h2>
+        </div>
+    </div>
+
+    <hr class="border-slate-800/60">
+
+    <div class="space-y-3.5">
+        <div class="bg-[#081325]/50 p-3 rounded-xl border border-slate-800/40">
+            <span class="text-[10px] text-slate-500 block uppercase tracking-wider font-semibold mb-0.5">Mã định danh hệ thống</span>
+            <span id="txt-ma-he-thong" class="font-mono text-sm text-blue-400 font-bold">---</span>
+        </div>
+
+        <div class="bg-[#081325]/50 p-3 rounded-xl border border-slate-800/40">
+            <span class="text-[10px] text-slate-500 block uppercase tracking-wider font-semibold mb-0.5">Mã RFID / Chip ID (EPC Hex)</span>
+            <span id="txt-ma-rfid" class="font-mono text-xs text-slate-300 font-medium break-all">---</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div class="bg-[#081325]/50 p-3 rounded-xl border border-slate-800/40">
+                <span class="text-[10px] text-slate-500 block uppercase tracking-wider font-semibold mb-0.5">Trạng thái</span>
+                <span id="txt-trang-thai" class="text-xs font-bold text-emerald-400">---</span>
+            </div>
+            <div class="bg-[#081325]/50 p-3 rounded-xl border border-slate-800/40">
+                <span class="text-[10px] text-slate-500 block uppercase tracking-wider font-semibold mb-0.5">Khoa / Phòng</span>
+                <span id="txt-vi-tri" class="text-xs font-bold text-white truncate">---</span>
+            </div>
+        </div>
+
+        <div id="row-thiet-bi" class="hidden bg-[#081325]/50 p-3 rounded-xl border border-slate-800/40">
+            <span class="text-[10px] text-slate-500 block uppercase tracking-wider font-semibold mb-0.5">Định giá nguyên giá</span>
+            <span id="txt-dinh-gia" class="text-base font-black text-white">---</span>
+        </div>
+
+        <div id="row-vat-tu" class="hidden grid grid-cols-2 gap-3">
+            <div class="bg-[#081325]/50 p-3 rounded-xl border border-slate-800/40">
+                <span class="text-[10px] text-slate-500 block uppercase tracking-wider font-semibold mb-0.5">Số lượng tồn kho</span>
+                <span id="txt-so-luong" class="text-xs font-bold text-amber-400">---</span>
+            </div>
+            <div class="bg-[#081325]/50 p-3 rounded-xl border border-slate-800/40">
+                <span class="text-[10px] text-slate-500 block uppercase tracking-wider font-semibold mb-0.5">Hạn sử dụng</span>
+                <span id="txt-han-dung" class="text-xs font-bold text-red-400">---</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 pt-1">
+        <button class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-600/10 transition flex items-center justify-center space-x-1.5 cursor-pointer">
+            <i class="fa-solid fa-folder-open text-[11px]"></i> <span>Hồ sơ chi tiết</span>
+        </button>
+        <button class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold border border-slate-700/60 transition flex items-center justify-center space-x-1.5 cursor-pointer">
+            <i class="fa-solid fa-clock-rotate-left text-[11px]"></i> <span>Lịch sử tác động</span>
+        </button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", async () => {
+        // 1. Trích xuất mã ID từ đuôi URL (?ma=...)
+        const urlParams = new URLSearchParams(window.location.search);
+        const maAsset = urlParams.get('ma');
+
+        if (!maAsset) {
+            hien_thi_loi("Mã QR không hợp lệ hoặc thiếu thông tin!");
+            return;
+        }
+
+        try {
+            // 2. Bắn lệnh gọi dữ liệu từ PostgreSQL local qua cổng Ngrok công khai
+            const res = await fetch(`http://${window.location.host}/api/sinhma/chi-tiet/${maAsset}`);
+
+            if (res.ok) {
+                const data = await res.json();
+
+                // Điền các trường chung
+                document.getElementById('txt-ten-tai-san').innerText = data.ten_tai_san || 'Chưa đặt tên';
+                document.getElementById('txt-ma-he-thong').innerText = data.ma_tai_san || maAsset;
+                document.getElementById('txt-ma-rfid').innerText = data.ma_rfid || 'Chưa nạp mã chip';
+                document.getElementById('txt-vi-tri').innerText = data.vi_tri || 'Chưa rõ';
+
+                // Xử lý màu sắc trạng thái
+                const elTrangThai = document.getElementById('txt-trang-thai');
+                elTrangThai.innerText = data.trang_thai || 'Sẵn sàng';
+                if(data.trang_thai === 'Hỏng' || data.trang_thai === 'Sắp bảo trì') {
+                    elTrangThai.className = "text-xs font-bold text-amber-500";
+                }
+
+                // 🚀 3. KIỂM TRA PHÂN LOẠI ĐỂ ĐỔI THIẾT KẾ UI ĐỘNG
+                const laThietBi = data.phan_loai === 'Thiết bị y tế' || maAsset.startsWith('TB');
+
+                if (laThietBi) {
+                    // KÍCH HOẠT UI THIẾT BỊ Y TẾ
+                    document.getElementById('txt-phan-loai').innerText = 'Thiết bị y tế';
+                    document.getElementById('txt-phan-loai').className = 'px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20 tracking-wider uppercase';
+                    document.getElementById('dynamic-icon').innerHTML = '<i class="fa-solid fa-stethoscope text-xl"></i>';
+
+                    // Hiện trường giá tiền, ẩn trường vật tư
+                    document.getElementById('row-thiet-bi').classList.remove('hidden');
+                    if(data.dinh_gia) {
+                        document.getElementById('txt-dinh-gia').innerText = Number(data.dinh_gia).toLocaleString('vi-VN') + " VND";
+                    } else {
+                        document.getElementById('txt-dinh-gia').innerText = "Chưa định giá tài sản";
+                    }
+                } else {
+                    // KÍCH HOẠT UI VẬT TƯ Y TẾ
+                    document.getElementById('txt-phan-loai').innerText = 'Vật tư tiêu hao';
+                    document.getElementById('txt-phan-loai').className = 'px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 tracking-wider uppercase';
+                    document.getElementById('dynamic-icon').innerHTML = '<i class="fa-solid fa-box-archive text-xl text-emerald-400"></i>';
+                    document.getElementById('dynamic-icon').className = 'w-12 h-12 rounded-xl bg-emerald-600/10 border border-emerald-500/30 flex items-center justify-center shrink-0 shadow-inner';
+
+                    // Hiện số lượng và hạn dùng, ẩn trường thiết bị
+                    document.getElementById('row-vat-tu').classList.remove('hidden');
+                    document.getElementById('txt-so-luong').innerText = data.so_luong ? `${data.so_luong} ${data.don_vi_tinh || 'Đơn vị'}` : '0';
+                    document.getElementById('txt-han-dung').innerText = data.han_su_dung || 'Không giới hạn';
+                }
+
+            } else {
+                hien_thi_loi("Mã tài sản này không tồn tại trên hệ thống!");
+            }
+        } catch (err) {
+            console.error("Lỗi kết nối API:", err);
+            hien_thi_loi("Mất kết nối tới máy chủ ERP!");
+        }
+    });
+
+    function hien_thi_loi(msg) {
+        document.getElementById('txt-ten-tai-san').innerText = msg;
+        document.getElementById('txt-ten-tai-san').classList.add('text-red-400');
+        document.getElementById('txt-phan-loai').innerText = 'LỖI TRUY XUẤT';
+        document.getElementById('txt-phan-loai').className = 'px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-red-500/10 text-red-400 border border-red-500/20';
+    }
+</script>
+</body>
+</html>

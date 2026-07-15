@@ -1,0 +1,15 @@
+﻿STT,Thẻ tài sản,Tên (*),Mã Vạch,SL,Đơn vị tính,Số Seri,Thiết bị,Vị Trí KK dán tem 2025,Ngày Sử Dụng,Ngày Tính Khấu Hao,Ghi chú 2025
+1,TS-2026-0001,Máy siêu âm chẩn đoán 4D,8934564013810,1,chiếc,SN-TS-2026-0001-1504,Máy siêu âm,ICU,24/10/2024,13/11/2025,Nhập mới lô test tự sinh
+2,TS-2026-0002,Máy đo huyết áp điện tử,8934572413765,1,chiếc,SN-TS-2026-0002-6093,Máy đo HA,PT1,01/10/2025,31/12/2024,Nhập mới lô test tự sinh
+3,TS-2026-0003,Máy thở BiPAP,8934535283551,1,chiếc,SN-TS-2026-0003-2060,Máy thở,GMHS,07/10/2024,13/09/2025,Nhập mới lô test tự sinh
+4,TS-2026-0004,Bơm tiêm điện đôi kênh,8934573785396,1,chiếc,SN-TS-2026-0004-2108,Bơm tiêm điện,PT-CH,04/02/2025,06/04/2025,Nhập mới lô test tự sinh
+5,TS-2026-0005,Máy hút dịch chạy pin,8934553270873,1,chiếc,SN-TS-2026-0005-7404,Máy hút dịch,PT-CH,03/10/2024,04/03/2026,Nhập mới lô test tự sinh
+6,TS-2026-0006,Máy điện tim 12 cần,8934559940895,1,chiếc,SN-TS-2026-0006-3270,ECG,PT1,12/07/2025,30/03/2025,Nhập mới lô test tự sinh
+7,TS-2026-0007,Đèn khám 3 chế độ LED,8934513299968,1,cái,SN-TS-2026-0007-2238,Đèn khám,ICU,03/06/2025,14/08/2024,Nhập mới lô test tự sinh
+8,TS-2026-0008,Cân điện tử người lớn 200kg,8934583507679,1,chiếc,SN-TS-2026-0008-6966,Cân sức khỏe,ICU,24/03/2025,16/09/2025,Nhập mới lô test tự sinh
+9,001831,Hệ thống nhân gen thời gian thực 7500 Fast,,1,chiếc,2750108877,,PT-CH,03/07/2026,,Điều chuyển từ khoa cũ — test upsert
+10,009112,Hệ thống đo chức năng hô hấp gắng sức (Bộ tổng),,1,chiếc,SET-SN: SU-Gan9921,,GMHS,03/07/2026,,Điều chuyển từ khoa cũ — test upsert
+11,009107,Bộ đặt nội khí quản trẻ em cao cấp (Bộ tổng),,1,chiếc,SET-SN: Blade-S0-991,,SAN,03/07/2026,,Điều chuyển từ khoa cũ — test upsert
+12,TS-KIT-6800,Bộ micro pipette (test đa dòng seri),8934527157351,1,bộ,"+ 20-200ul: N729690I
++ 10-100ul: H19211J
++ 2-20ul: J65513J",Micro pipette,PT1,05/01/2026,14/11/2025,Bộ combo — backend sẽ tách thành nhiều linh kiện con

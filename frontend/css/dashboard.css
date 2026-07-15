@@ -1,0 +1,264 @@
+/* ============================================================
+   DASHBOARD — page-specific polish
+   Load order:  global.css  →  variations.css  →  dashboard.css
+   ============================================================ */
+
+/* ---------- 1. PAGE HERO — animated title underline ---------- */
+
+.dash-title {
+    position: relative;
+    letter-spacing: -0.02em;
+    background: linear-gradient(120deg, #0f172a 0%, #1e40af 55%, #0064e0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.dark .dash-title {
+    background: linear-gradient(120deg, #ffffff 0%, #93c5fd 55%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.dash-title::after {
+    content: ""; display: block;
+    width: 56px; height: 3px; margin-top: 8px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #0064e0, #22d3ee);
+    box-shadow: 0 0 12px rgba(0, 100, 224, 0.5);
+}
+
+/* ---------- 2. KPI CARDS — base treatment ---------- */
+
+.kpi-card {
+    position: relative;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    padding: 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform var(--dur-base) var(--ease-spring),
+                box-shadow var(--dur-base) var(--ease-out-soft),
+                border-color var(--dur-base) var(--ease-out-soft);
+    isolation: isolate;
+    overflow: hidden;
+}
+.dark .kpi-card { background: #1e293b; border-color: #334155; }
+
+.kpi-card::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(120% 60% at 100% 0%, rgba(0, 100, 224, 0.08), transparent 60%);
+    pointer-events: none; z-index: 0;
+    opacity: 0; transition: opacity var(--dur-base) var(--ease-out-soft);
+}
+.kpi-card:hover::after { opacity: 1; }
+
+.kpi-card > * { position: relative; z-index: 1; }
+
+.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -20px rgba(15, 23, 42, 0.35); }
+.dark .kpi-card:hover { box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.6); }
+
+.kpi-value {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    transition: color var(--dur-base) var(--ease-out-soft);
+}
+
+.kpi-icon-badge {
+    width: 36px; height: 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+    transition: transform var(--dur-base) var(--ease-spring);
+}
+.kpi-card:hover .kpi-icon-badge { transform: rotate(-6deg) scale(1.06); }
+
+/* ---------- 3. PANEL — chart / list container ---------- */
+
+.dash-panel {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: box-shadow var(--dur-base) var(--ease-out-soft),
+                border-color var(--dur-base) var(--ease-out-soft);
+}
+.dark .dash-panel { background: #1e293b; border-color: #334155; }
+.dash-panel:hover { box-shadow: 0 12px 32px -22px rgba(15, 23, 42, 0.35); }
+.dark .dash-panel:hover { box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.55); }
+
+.dash-panel-title {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f172a;
+}
+.dark .dash-panel-title { color: #e2e8f0; }
+
+/* ---------- 4. INCIDENT ROWS — animated left rail + hover slide ---------- */
+
+.incident-row {
+    position: relative;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px 12px 18px;
+    background: rgba(254, 226, 226, 0.35);
+    border-radius: 0 12px 12px 0;
+    font-size: 0.75rem;
+    transition: transform var(--dur-base) var(--ease-spring),
+                background var(--dur-base) var(--ease-out-soft),
+                box-shadow var(--dur-base) var(--ease-out-soft);
+    overflow: hidden;
+}
+.dark .incident-row { background: rgba(127, 29, 29, 0.15); }
+
+.incident-row::before {
+    content: ""; position: absolute; left: 0; top: 10%; bottom: 10%;
+    width: 4px; border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, #f43f5e, #dc2626);
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.6);
+}
+.incident-row:hover {
+    transform: translateX(4px);
+    background: rgba(254, 226, 226, 0.55);
+    box-shadow: 0 6px 18px -10px rgba(244, 63, 94, 0.35);
+}
+.dark .incident-row:hover { background: rgba(127, 29, 29, 0.28); }
+
+/* ---------- 5. TOP-N ROWS — bar with shimmer on fill ---------- */
+
+.topn-row { animation: fade-in-up 380ms var(--ease-out-soft) both; }
+
+.topn-track {
+    width: 100%; height: 8px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+}
+.dark .topn-track { background: #334155; }
+
+.topn-fill {
+    height: 100%;
+    border-radius: 999px;
+    transform-origin: left center;
+    animation: bar-fill 900ms var(--ease-out-soft) both;
+    position: relative;
+    overflow: hidden;
+}
+.topn-fill::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 20%, rgba(255, 255, 255, 0.35) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: bar-shine 2.6s var(--ease-out-soft) infinite;
+    animation-delay: 900ms;
+}
+
+@keyframes bar-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes bar-shine { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(140%); } }
+
+/* ---------- 6. MAP CELLS — status colored, faulty pulses ---------- */
+
+.map-cell {
+    position: relative;
+    padding: 16px 12px;
+    border-radius: 14px;
+    text-align: center;
+    border: 1px solid transparent;
+    transition: transform var(--dur-base) var(--ease-spring),
+                box-shadow var(--dur-base) var(--ease-out-soft);
+}
+.map-cell:hover { transform: translateY(-2px) scale(1.02); }
+
+.map-cell.status-ok   { background: rgba(59, 130, 246, 0.10); border-color: rgba(59, 130, 246, 0.30); }
+.map-cell.status-warn { background: rgba(20, 184, 166, 0.10); border-color: rgba(20, 184, 166, 0.30); }
+.map-cell.status-crit {
+    background: rgba(139, 92, 246, 0.10);
+    border-color: rgba(139, 92, 246, 0.40);
+    animation: pulse-critical-purple-halo 2.4s var(--ease-out-soft) infinite;
+}
+
+@keyframes pulse-critical-purple-halo {
+    0%, 100% {
+        box-shadow:
+            0 0 0 1px rgba(139, 92, 246, 0.4),
+            0 0 24px -6px rgba(139, 92, 246, 0.4);
+    }
+    50% {
+        box-shadow:
+            0 0 0 3px rgba(139, 92, 246, 0.15),
+            0 0 40px -2px rgba(139, 92, 246, 0.7);
+    }
+}
+
+/* Custom purple glow and badge for incident rows on dashboard */
+.glow-purple {
+    box-shadow:
+        0 0 0 1px rgba(139, 92, 246, 0.35),
+        0 6px 22px -8px rgba(139, 92, 246, 0.55),
+        0 0 32px -6px rgba(139, 92, 246, 0.35);
+    border-color: rgba(139, 92, 246, 0.45) !important;
+}
+.dark .glow-purple {
+    box-shadow:
+        0 0 0 1px rgba(139, 92, 246, 0.5),
+        0 8px 26px -6px rgba(139, 92, 246, 0.55),
+        0 0 40px -4px rgba(139, 92, 246, 0.4);
+}
+.pulse-purple-critical {
+    animation: pulse-critical-purple-halo 2.4s var(--ease-out-soft) infinite;
+}
+
+/* ---------- 7. LIVE INDICATOR — refresh chip ---------- */
+
+.live-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    font-size: 0.7rem; font-weight: 700;
+    color: #64748b;
+}
+.dark .live-chip { background: #1e293b; border-color: #334155; color: #94a3b8; }
+
+.live-dot {
+    width: 8px; height: 8px; border-radius: 999px;
+    background: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+    animation: live-dot-pulse 1.8s var(--ease-out-soft) infinite;
+}
+@keyframes live-dot-pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+    50%      { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.05); }
+}
+
+/* ---------- 8. SIDEBAR NAV item — active glow ---------- */
+
+.nav-active {
+    background: linear-gradient(120deg, #0064e0 0%, #2b7dfa 100%) !important;
+    box-shadow: 0 8px 22px -10px rgba(0, 100, 224, 0.75),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* ---------- 9. EMPTY / SKELETON states ---------- */
+
+.dash-empty {
+    display: flex; align-items: center; justify-content: center;
+    height: 100%;
+    font-style: italic;
+    color: #94a3b8;
+    font-size: 0.75rem;
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 40%, #f1f5f9 80%);
+    background-size: 200% 100%;
+    animation: skeleton-slide 1.4s linear infinite;
+    border-radius: 8px;
+}
+.dark .skeleton {
+    background: linear-gradient(90deg, #1e293b 0%, #334155 40%, #1e293b 80%);
+    background-size: 200% 100%;
+}
+@keyframes skeleton-slide { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }

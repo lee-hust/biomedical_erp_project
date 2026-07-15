@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",                          /* Chỉ định phiên bản ECMAScript đầu ra */
+    "module": "commonjs",                        /* Chỉ định mã module đầu ra (Node.js sử dụng commonjs) */
+    "lib": ["es2022"],                           /* Chỉ định thư viện cần bao gồm trong quá trình biên dịch */
+    "allowJs": true,                             /* Cho phép các file JavaScript được biên dịch */
+    "outDir": "./dist",                          /* Thư mục chứa code JS sau khi biên dịch */
+    "rootDir": "./",                             /* Thư mục gốc chứa source code */
+    "strict": false,                             /* Tắt chế độ kiểm tra nghiêm ngặt tạm thời để migration dễ dàng */
+    "esModuleInterop": true,                      /* Hỗ trợ import CommonJS modules giống như ES Modules */
+    "skipLibCheck": true,                        /* Bỏ qua kiểm tra kiểu trong các file định nghĩa thư viện (.d.ts) */
+    "forceConsistentCasingInFileNames": true     /* Đảm bảo viết hoa viết thường nhất quán trong tên file */
+  },
+  "include": ["**/*.ts", "**/*.js"],
+  "exclude": ["node_modules", "dist"]
+}

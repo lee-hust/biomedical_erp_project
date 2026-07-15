@@ -1,0 +1,320 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model chuc_nang {
+  ma_chuc_nang  String       @id @db.VarChar(50)
+  ten_chuc_nang String       @db.VarChar(100)
+  phan_quyen    phan_quyen[]
+}
+
+model danh_muc_phau_thuat {
+  ma_pt           String            @id @db.VarChar(50)
+  ten_pt          String            @db.VarChar(255)
+  chuyen_khoa     String?           @db.VarChar(150)
+  mo_ta           String?
+  lich_phau_thuat lich_phau_thuat[]
+}
+
+model doi_tac_bao_tri {
+  id                            Int                             @id @default(autoincrement())
+  ma_doi_tac                    String                          @unique @db.VarChar(50)
+  ten_cong_ty                   String                          @db.VarChar(255)
+  mst                           String?                         @db.VarChar(50)
+  so_dien_thoai                 String?                         @db.VarChar(50)
+  email                         String?                         @db.VarChar(100)
+  nhom_thiet_bi_phu_trach       String?
+  trang_thai_hop_tac            String?                         @default("Đang liên kết") @db.VarChar(50)
+  diem_danh_gia                 Decimal?                        @default(5.0) @db.Decimal(3, 1)
+  ngay_cap_nhat_cuoi            DateTime?                       @default(now()) @db.Timestamp(6)
+  hop_dong_bao_tri              hop_dong_bao_tri[]
+  lich_bao_tri_sua_chua_doi_tac lich_bao_tri_sua_chua_doi_tac[]
+  lich_su_danh_gia              lich_su_danh_gia[]
+  phieu_sua_chua                phieu_sua_chua[]
+  thiet_bi                      thiet_bi[]
+}
+
+model hop_dong_bao_tri {
+  id               Int             @id @default(autoincrement())
+  ma_hop_dong      String          @unique @db.VarChar(50)
+  ma_doi_tac       String          @db.VarChar(50)
+  ten_hop_dong     String          @db.VarChar(255)
+  ngay_bat_dau     DateTime        @db.Date
+  ngay_ket_thuc    DateTime        @db.Date
+  gia_tri_hop_dong Decimal?        @default(0) @db.Decimal(15, 2)
+  file_dinh_kem    String?
+  trang_thai       String?         @default("Hiệu lực") @db.VarChar(50)
+  doi_tac_bao_tri  doi_tac_bao_tri @relation(fields: [ma_doi_tac], references: [ma_doi_tac], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model khoa_phong {
+  id           Int            @id @default(autoincrement())
+  ma_khoa      String         @unique @db.VarChar(50)
+  ten_khoa     String         @db.VarChar(250)
+  vi_tri_tang  String?        @db.VarChar(100)
+  lich_su_xuat lich_su_xuat[]
+  thiet_bi     thiet_bi[]
+}
+
+model lich_bao_tri_sua_chua_doi_tac {
+  id               Int              @id(map: "lich_bao_tri_pkey") @default(autoincrement())
+  ma_thiet_bi      String?          @db.VarChar(255)
+  ngay_bao_tri     DateTime         @db.Date
+  noi_dung_bao_tri String
+  ky_thuat_vien    String           @db.VarChar(100)
+  trang_thai       String?          @default("Chờ duyệt") @db.VarChar(50)
+  ma_doi_tac       String?          @db.VarChar(50)
+  chi_phi_du_kien  Decimal?         @default(0.00) @db.Decimal(15, 2)
+  ma_phieu_sua     String?          @db.VarChar(50)
+  doi_tac_bao_tri  doi_tac_bao_tri? @relation(fields: [ma_doi_tac], references: [ma_doi_tac], onUpdate: NoAction, map: "lich_bao_tri_ma_doi_tac_fkey")
+  phieu_sua_chua   phieu_sua_chua?  @relation(fields: [ma_phieu_sua], references: [ma_phieu_sua], onDelete: Cascade, onUpdate: NoAction, map: "lich_bao_tri_ma_phieu_sua_fkey")
+  thiet_bi         thiet_bi?        @relation(fields: [ma_thiet_bi], references: [ma_thiet_bi], onDelete: Cascade, onUpdate: NoAction, map: "lich_bao_tri_ma_thiet_bi_fkey")
+}
+
+model lich_phau_thuat {
+  id                       Int                        @id @default(autoincrement())
+  ten_ca_mo                String                     @db.VarChar(255)
+  ma_pt                    String                     @db.VarChar(50)
+  thoi_gian_bat_dau        DateTime                   @db.Timestamp(6)
+  thoi_gian_ket_thuc       DateTime                   @db.Timestamp(6)
+  trang_thai               String?                    @default("Chờ thực hiện") @db.VarChar(50)
+  danh_muc_phau_thuat      danh_muc_phau_thuat        @relation(fields: [ma_pt], references: [ma_pt], onDelete: Cascade, onUpdate: NoAction)
+  lich_phau_thuat_thiet_bi lich_phau_thuat_thiet_bi[]
+}
+
+model lich_phau_thuat_thiet_bi {
+  id              Int              @id @default(autoincrement())
+  lich_id         Int?
+  ma_thiet_bi     String           @db.VarChar(255)
+  lich_phau_thuat lich_phau_thuat? @relation(fields: [lich_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([lich_id, ma_thiet_bi], map: "unique_lich_tb")
+}
+
+model lich_su_danh_gia {
+  id              Int             @id @default(autoincrement())
+  ma_doi_tac      String          @db.VarChar(50)
+  ngay_danh_gia   DateTime?       @default(now()) @db.Timestamp(6)
+  diem_so         Decimal         @db.Decimal(3, 1)
+  nhan_xet        String?
+  nguoi_danh_gia  String?         @db.VarChar(100)
+  ty_le_sla       Decimal?        @default(0.0) @db.Decimal(3, 1)
+  doi_tac_bao_tri doi_tac_bao_tri @relation(fields: [ma_doi_tac], references: [ma_doi_tac], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model lich_su_in_tem {
+  id           Int       @id @default(autoincrement())
+  ma_lo_in     String    @db.VarChar(50)
+  ma_dinh_danh String    @db.VarChar(50)
+  loai_nhan    String?   @db.VarChar(20)
+  nguoi_in     String?   @db.VarChar(50)
+  thoi_gian_in DateTime? @default(now()) @db.Timestamp(6)
+  trang_thai   String?   @default("Thành công") @db.VarChar(20)
+}
+
+model lich_su_nhap {
+  id            Int       @id @default(autoincrement())
+  ma_vat_tu     String    @db.VarChar(50)
+  so_luong_nhap Int
+  gia_nhap      Decimal?  @db.Decimal(15, 2)
+  so_lot        String?   @db.VarChar(100)
+  han_su_dung   DateTime? @db.Date
+  ma_kho        String?   @db.VarChar(50)
+  nha_cung_cap  String?   @db.VarChar(250)
+  ngay_nhap     DateTime? @default(now()) @db.Timestamp(6)
+  vat_tu        vat_tu    @relation(fields: [ma_vat_tu], references: [ma_vat_tu], map: "fk_lich_su_nhap_vat_tu")
+}
+
+model lich_su_xuat {
+  id            Int        @id @default(autoincrement())
+  ma_vat_tu     String     @db.VarChar(50)
+  so_luong      Int
+  ma_khoa_phong String     @db.VarChar(50)
+  ngay_xuat     DateTime?  @default(now()) @db.Timestamp(6)
+  khoa_phong    khoa_phong @relation(fields: [ma_khoa_phong], references: [ma_khoa], map: "fk_lich_su_xuat_khoa_phong")
+}
+
+model lo_vat_tu {
+  id            Int       @id @default(autoincrement())
+  ma_vat_tu     String?   @db.VarChar(50)
+  so_lot        String    @db.VarChar(50)
+  han_su_dung   DateTime  @db.Date
+  so_luong_nhap Int
+  so_luong_con  Int
+  nha_cung_cap  String?   @db.VarChar(255)
+  ngay_nhap_kho DateTime? @db.Date
+  vat_tu        vat_tu?   @relation(fields: [ma_vat_tu], references: [ma_vat_tu], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model nguoi_dung {
+  id                 Int                  @id @default(autoincrement())
+  ten_dang_nhap      String               @unique @db.VarChar(50)
+  mat_khau           String
+  ho_ten             String               @db.VarChar(100)
+  chuc_vu            String?              @db.VarChar(100)
+  quyen_han          String               @default("Staff") @db.VarChar(30)
+  ma_khoa            String?              @db.VarChar(20)
+  ngay_tao           DateTime?            @default(now()) @db.Timestamp(6)
+  nguoi_dung_vai_tro nguoi_dung_vai_tro[]
+}
+
+model nguoi_dung_vai_tro {
+  nguoi_dung_id Int
+  vai_tro       String     @db.VarChar(50)
+  nguoi_dung    nguoi_dung @relation(fields: [nguoi_dung_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([nguoi_dung_id, vai_tro])
+}
+
+model nhat_ky_sua_chua {
+  id             Int             @id @default(autoincrement())
+  ma_thiet_bi    String?         @db.VarChar(255)
+  ngay_sua_chua  DateTime?       @default(dbgenerated("CURRENT_DATE")) @db.Date
+  noi_dung_sua   String
+  ky_thuat_vien  String          @db.VarChar(100)
+  chi_phi        Decimal?        @default(0) @db.Decimal(15, 2)
+  ma_phieu_sua   String?         @db.VarChar(50)
+  phieu_sua_chua phieu_sua_chua? @relation(fields: [ma_phieu_sua], references: [ma_phieu_sua], onDelete: Cascade, onUpdate: NoAction)
+  thiet_bi       thiet_bi?       @relation(fields: [ma_thiet_bi], references: [ma_thiet_bi], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model phan_quyen {
+  vai_tro      String    @db.VarChar(50)
+  ma_chuc_nang String    @db.VarChar(50)
+  xem          Boolean?  @default(false)
+  ghi          Boolean?  @default(false)
+  duyet        Boolean?  @default(false)
+  chuc_nang    chuc_nang @relation(fields: [ma_chuc_nang], references: [ma_chuc_nang], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([vai_tro, ma_chuc_nang])
+}
+
+model phau_thuat_thiet_bi {
+  id          Int    @id @default(autoincrement())
+  ma_pt       String @db.VarChar(50)
+  ma_thiet_bi String @db.VarChar(255)
+
+  @@unique([ma_pt, ma_thiet_bi], map: "unique_pt_tb")
+}
+
+model phau_thuat_vat_tu {
+  id               Int    @id @default(autoincrement())
+  ma_pt            String @db.VarChar(50)
+  ma_vat_tu        String @db.VarChar(50)
+  so_luong_yeu_cau Int?   @default(1)
+
+  @@unique([ma_pt, ma_vat_tu], map: "unique_pt_vt")
+}
+
+model phieu_sua_chua {
+  id                            Int                             @id @default(autoincrement())
+  ma_phieu_sua                  String                          @unique @db.VarChar(50)
+  ma_thiet_bi                   String                          @db.VarChar(50)
+  noi_dung_sua                  String?
+  trang_thai_phieu              String?                         @default("Đã hoàn thành") @db.VarChar(50)
+  ngay_lap_phieu                DateTime?                       @default(now()) @db.Timestamp(6)
+  ngay_hoan_thanh               DateTime?                       @default(now()) @db.Timestamp(6)
+  ma_doi_tac                    String?                         @db.VarChar(50)
+  loai_xu_ly                    String?                         @default("Nội bộ") @db.VarChar(50)
+  nguoi_phu_trach_noi_bo        String?                         @db.VarChar(100)
+  lich_bao_tri_sua_chua_doi_tac lich_bao_tri_sua_chua_doi_tac[]
+  nhat_ky_sua_chua              nhat_ky_sua_chua[]
+  doi_tac_bao_tri               doi_tac_bao_tri?                @relation(fields: [ma_doi_tac], references: [ma_doi_tac], onUpdate: NoAction)
+}
+
+model quy_tac_sinh_ma {
+  id              Int       @id @default(autoincrement())
+  ten_quy_tac     String    @db.VarChar(100)
+  cau_truc_chuoi  String
+  prefix_mac_dinh String?   @db.VarChar(20)
+  do_lai_tu_dong  Int?      @default(4)
+  nguoi_tao       String?   @db.VarChar(20)
+  ngay_cap_nhat   DateTime? @default(now()) @db.Timestamp(6)
+}
+
+model su_co_thiet_bi {
+  id               Int       @id @default(autoincrement())
+  ma_thiet_bi      String?   @db.VarChar(50)
+  ma_khoa          String?   @db.VarChar(20)
+  noi_dung_loi     String
+  muc_do           String?   @default("Khẩn cấp") @db.VarChar(20)
+  ngay_phat_sinh   DateTime? @default(now()) @db.Timestamp(6)
+  trang_thai       String?   @default("Chờ xử lý") @db.VarChar(30)
+  ma_ky_thuat_vien String?   @db.VarChar(20)
+  thiet_bi         thiet_bi? @relation(fields: [ma_thiet_bi], references: [ma_thiet_bi], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model thiet_bi {
+  id                            Int                             @id @default(autoincrement())
+  ma_thiet_bi                   String                          @unique @db.VarChar(255)
+  ten_thiet_bi                  String                          @db.VarChar(255)
+  hang_san_xuat                 String?                         @db.VarChar(100)
+  model                         String?                         @db.VarChar(100)
+  serial_number                 String?                         @unique @db.VarChar(500)
+  ma_khoa                       String?                         @db.VarChar(20)
+  gia_tri_mua                   Decimal?                        @db.Decimal(15, 2)
+  dien_ap                       String?                         @db.VarChar(50)
+  cong_suat                     String?                         @db.VarChar(50)
+  trang_thai                    String?                         @default("Hoạt động") @db.VarChar(100)
+  ngay_nhap_kho                 DateTime?                       @db.Date
+  hinh_anh                      String?
+  ma_doi_tac_bao_tri            String?                         @db.VarChar(50)
+  ma_rfid_chip                  String?                         @unique @db.VarChar(100)
+  ngay_thu_hoi_kho              DateTime?                       @db.Date
+  ly_do_thu_hoi                 String?
+  the_tai_san                   String?                         @db.VarChar(100)
+  ma_vach                       String?                         @db.VarChar(100)
+  don_vi_tinh                   String?                         @db.VarChar(30)
+  ngay_su_dung                  DateTime?                       @db.Date
+  ngay_tinh_khau_hao            DateTime?                       @db.Date
+  ghi_chu                       String?
+  so_luong                      Int?                            @default(1)
+  ma_thiet_bi_cha               String?                         @db.VarChar(255)
+  lich_bao_tri_sua_chua_doi_tac lich_bao_tri_sua_chua_doi_tac[]
+  nhat_ky_sua_chua              nhat_ky_sua_chua[]
+  su_co_thiet_bi                su_co_thiet_bi[]
+  thiet_bi                      thiet_bi?                       @relation("thiet_biTothiet_bi", fields: [ma_thiet_bi_cha], references: [ma_thiet_bi], onUpdate: NoAction, map: "fk_thiet_bi_cha")
+  other_thiet_bi                thiet_bi[]                      @relation("thiet_biTothiet_bi")
+  doi_tac_bao_tri               doi_tac_bao_tri?                @relation(fields: [ma_doi_tac_bao_tri], references: [ma_doi_tac], onUpdate: NoAction, map: "thiet_bi_ma_doi_tac_fkey")
+  khoa_phong                    khoa_phong?                     @relation(fields: [ma_khoa], references: [ma_khoa], onUpdate: NoAction)
+  thiet_bi_vat_tu               thiet_bi_vat_tu[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model thiet_bi_vat_tu {
+  id            Int       @id @default(autoincrement())
+  ma_thiet_bi   String    @db.VarChar(255)
+  ma_vat_tu     String    @db.VarChar(50)
+  so_luong_cap  Int?      @default(1)
+  han_su_dung   DateTime? @db.Date
+  ngay_cap_phat DateTime? @default(dbgenerated("CURRENT_DATE")) @db.Date
+  thiet_bi      thiet_bi  @relation(fields: [ma_thiet_bi], references: [ma_thiet_bi], onDelete: Cascade, onUpdate: NoAction, map: "fk_tbvt_thiet_bi")
+  vat_tu        vat_tu    @relation(fields: [ma_vat_tu], references: [ma_vat_tu], onDelete: Cascade, onUpdate: NoAction, map: "fk_tbvt_vat_tu")
+
+  @@unique([ma_thiet_bi, ma_vat_tu], map: "unique_device_supply")
+}
+
+model vat_tu {
+  id              Int               @id @default(autoincrement())
+  ma_vat_tu       String            @unique @db.VarChar(50)
+  ten_vat_tu      String            @db.VarChar(255)
+  nhom_vat_tu     String?           @db.VarChar(100)
+  don_vi_tinh     String?           @db.VarChar(20)
+  hang_san_xuat   String?           @db.VarChar(100)
+  gia_nhap        Decimal?          @db.Decimal(15, 2)
+  so_luong_ton    Int?              @default(0)
+  muc_toi_thieu   Int?              @default(100)
+  ma_rfid_chip    String?           @unique @db.VarChar(100)
+  ma_kho          String?           @db.VarChar(50)
+  nha_cung_cap    String?           @db.VarChar(255)
+  lich_su_nhap    lich_su_nhap[]
+  lo_vat_tu       lo_vat_tu[]
+  thiet_bi_vat_tu thiet_bi_vat_tu[]
+}

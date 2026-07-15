@@ -1,0 +1,285 @@
+/* ============================================================
+   VẬT TƯ (Supply) — page-specific polish
+   Load order:  global.css  →  variations.css  →  vattu.css
+
+   Định nghĩa lớp component .tb-* của design system dùng trên
+   trang Vật tư (tab Quản lý, Lô vật tư, Vật tư tiêu hao) — nhân
+   bản nhất quán với thietbi.css để vattu.html tự đủ style, không
+   phụ thuộc stylesheet của trang Thiết bị.
+   Phụ thuộc: biến CSS trong global.css (--dur-*, --ease-*) và
+   tiện ích .kpi-shine / .stagger / .status-row-* / .lift-hover
+   trong variations.css (đều đã được link sẵn).
+   ============================================================ */
+
+/* ---------- 1. PAGE HERO — gradient title ---------- */
+
+.tb-title {
+    letter-spacing: -0.02em;
+    /* Gradient rõ nét: navy → xanh dương → cyan (khớp thietbi.css). */
+    background: linear-gradient(115deg, #0f172a 0%, #1d4ed8 42%, #0ea5e9 78%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+.dark .tb-title {
+    background: linear-gradient(120deg, #ffffff 0%, #93c5fd 55%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.tb-title::after {
+    content: ""; display: block;
+    width: 56px; height: 3px; margin-top: 8px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #0064e0, #22d3ee);
+    box-shadow: 0 0 14px rgba(0, 100, 224, 0.55);
+}
+
+/* ---------- 2. KPI CARDS — category-tinted glows + spring hover ---------- */
+
+.tb-kpi {
+    position: relative;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    padding: 20px;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+        transform var(--dur-base) var(--ease-spring),
+        box-shadow var(--dur-base) var(--ease-out-soft),
+        border-color var(--dur-base) var(--ease-out-soft);
+    will-change: transform;
+}
+.dark .tb-kpi { background: #1e293b; border-color: #334155; }
+.tb-kpi > *  { position: relative; z-index: 1; }
+
+/* Radial hover halo — màu do .tb-kpi--<tone> quyết định */
+.tb-kpi::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(130% 70% at 100% 0%, var(--tb-kpi-halo, rgba(0,100,224,0.10)), transparent 60%);
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out-soft);
+    z-index: 0;
+    pointer-events: none;
+}
+.tb-kpi:hover::after { opacity: 1; }
+
+.tb-kpi:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 44px -22px var(--tb-kpi-shadow, rgba(15, 23, 42, 0.35));
+}
+.dark .tb-kpi:hover { box-shadow: 0 22px 50px -18px var(--tb-kpi-shadow-dark, rgba(0, 0, 0, 0.6)); }
+
+/* Category tokens — halo + hover shadow tint */
+.tb-kpi--info    { --tb-kpi-halo: rgba(59, 130, 246, 0.12); --tb-kpi-shadow: rgba(59, 130, 246, 0.35); --tb-kpi-shadow-dark: rgba(59, 130, 246, 0.4); }
+.tb-kpi--asset   { --tb-kpi-halo: rgba(147, 51, 234, 0.12); --tb-kpi-shadow: rgba(147, 51, 234, 0.35); --tb-kpi-shadow-dark: rgba(147, 51, 234, 0.4); }
+.tb-kpi--success { --tb-kpi-halo: rgba(16, 185, 129, 0.14); --tb-kpi-shadow: rgba(16, 185, 129, 0.35); --tb-kpi-shadow-dark: rgba(16, 185, 129, 0.4); }
+.tb-kpi--warning { --tb-kpi-halo: rgba(245, 158, 11, 0.18); --tb-kpi-shadow: rgba(245, 158, 11, 0.40); --tb-kpi-shadow-dark: rgba(245, 158, 11, 0.45); }
+.tb-kpi--danger  { --tb-kpi-halo: rgba(244, 63,  94, 0.18); --tb-kpi-shadow: rgba(244, 63,  94, 0.40); --tb-kpi-shadow-dark: rgba(244, 63,  94, 0.45); }
+
+/* Glow tĩnh nhẹ cho thẻ nguy cấp / cảnh báo — hút mắt ngay từ cái nhìn đầu tiên */
+.tb-kpi--danger  { box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.18), 0 12px 32px -22px rgba(244, 63, 94, 0.45); }
+.tb-kpi--warning { box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.18), 0 12px 32px -22px rgba(245, 158, 11, 0.35); }
+.dark .tb-kpi--danger  { box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.28), 0 12px 34px -18px rgba(244, 63, 94, 0.55); }
+.dark .tb-kpi--warning { box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.28), 0 12px 34px -18px rgba(245, 158, 11, 0.45); }
+
+.tb-kpi__value {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    transition: color var(--dur-base) var(--ease-out-soft);
+}
+
+.tb-kpi__icon {
+    width: 36px; height: 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+    transition: transform var(--dur-base) var(--ease-spring);
+}
+.tb-kpi:hover .tb-kpi__icon { transform: rotate(-6deg) scale(1.06); }
+
+/* ---------- 3. FILTER BAR ---------- */
+
+.tb-filter-bar {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: box-shadow var(--dur-base) var(--ease-out-soft);
+}
+.dark .tb-filter-bar { background: #1e293b; border-color: #334155; }
+.tb-filter-bar:focus-within { box-shadow: 0 0 0 3px rgba(0, 100, 224, 0.15); }
+
+/* ---------- 4. DATA TABLE — glass thead + row hover ---------- */
+
+.tb-table {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.dark .tb-table { background: #1e293b; border-color: #334155; }
+
+.tb-table thead {
+    background: rgba(248, 250, 252, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 5;
+}
+.dark .tb-table thead { background: rgba(15, 23, 42, 0.65); }
+
+.tb-table th {
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    font-weight: 800;
+}
+.dark .tb-table th { color: #94a3b8; }
+
+.tb-table tbody tr {
+    transition:
+        background-color var(--dur-base) var(--ease-out-soft),
+        box-shadow      var(--dur-base) var(--ease-out-soft),
+        transform       var(--dur-base) var(--ease-spring);
+}
+.tb-table tbody tr:hover {
+    background-color: rgba(0, 100, 224, 0.04);
+    transform: translateX(2px);
+}
+.dark .tb-table tbody tr:hover {
+    background-color: rgba(59, 130, 246, 0.08);
+}
+
+/* Status-row underlays (.status-row-critical / .status-row-warning)
+   nằm ở variations.css — dùng chung, không khai báo lại tại đây. */
+
+/* ---------- 5. STATUS BADGES ---------- */
+
+.tb-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px; font-weight: 800;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+    transition: transform var(--dur-fast) var(--ease-spring),
+                box-shadow var(--dur-base) var(--ease-out-soft);
+}
+.tb-table tbody tr:hover .tb-badge { transform: scale(1.04); }
+
+/* ---------- 6. SUB-TAB HEADERS (sliding underline) ---------- */
+
+.tb-subtab {
+    position: relative;
+    cursor: pointer;
+    padding-bottom: 6px;
+    transition: color var(--dur-base) var(--ease-out-soft);
+}
+.tb-subtab::after {
+    content: ""; position: absolute; left: 0; right: 100%; bottom: -2px;
+    height: 2px;
+    background: linear-gradient(90deg, #0064e0, #22d3ee);
+    border-radius: 2px;
+    transition: right var(--dur-base) var(--ease-spring);
+}
+.tb-subtab:hover::after,
+.tb-subtab.is-active::after { right: 0; }
+.tb-subtab.is-active { color: #0064e0; font-weight: 800; }
+.dark .tb-subtab.is-active { color: #60a5fa; }
+
+/* ---------- 7. CUSTOM SCROLLBAR (scrollable inner panels) ---------- */
+
+.custom-scrollbar::-webkit-scrollbar        { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track  { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb  { background: linear-gradient(180deg, #cbd5e1, #94a3b8); border-radius: 4px; }
+.dark .custom-scrollbar::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #475569, #334155); }
+
+/* ---------- 8. STATUS DOT + SPRING TOOLTIP (port from thietbi.css) ----------
+   Chấm màu tối giản thay cho badge chữ. Rê chuột → micro-popover spring easing.
+   Tooltip hiện bên DƯỚI chấm (tránh bị header che). Click mở modal chi tiết.   */
+
+.status-dot-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    outline: none;
+    z-index: 1;
+}
+
+.status-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    display: inline-block;
+    transition: transform var(--dur-base) var(--ease-spring);
+}
+.status-dot-wrap:hover .status-dot,
+.status-dot-wrap:focus-visible .status-dot { transform: scale(1.35); }
+
+.status-tip {
+    position: absolute;
+    bottom: auto;
+    top: calc(100% + 9px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-4px) scale(0.96);
+    transform-origin: top center;
+    white-space: nowrap;
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    background: #0f172a;
+    color: #f8fafc;
+    box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 60;
+    transition:
+        opacity var(--dur-base) var(--ease-out-soft),
+        transform var(--dur-base) var(--ease-spring);
+}
+.status-tip::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-bottom-color: #0f172a;
+}
+
+.status-dot-wrap:hover .status-tip,
+.status-dot-wrap:focus-visible .status-tip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.dark .status-tip {
+    background: #f1f5f9;
+    color: #0f172a;
+    box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.65);
+}
+.dark .status-tip::after { border-bottom-color: #f1f5f9; }
+
+/* Z-index escalation — row hover elevates above the sticky <thead> */
+#bang-vattu-body tr,
+#bang-lo-vattu-body tr,
+#bang-vattu-tieu-hao-body tr { position: relative; z-index: 0; }
+#bang-vattu-body tr:hover,
+#bang-lo-vattu-body tr:hover,
+#bang-vattu-tieu-hao-body tr:hover { z-index: 50; }
+#bang-vattu-body tr:hover .status-dot-wrap,
+#bang-lo-vattu-body tr:hover .status-dot-wrap,
+#bang-vattu-tieu-hao-body tr:hover .status-dot-wrap { z-index: 60; }
+
+/* Override: tieu-hao container has overflow-x-auto inside tb-table */
+#bang-vattu-tieu-hao-body .status-tip { z-index: 60; }

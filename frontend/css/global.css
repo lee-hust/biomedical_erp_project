@@ -1,0 +1,103 @@
+/* ============================================================
+   BIOMEDICAL ERP — GLOBAL DESIGN TOKENS & BASE LAYER
+   Shared across every page. Load before all page-specific CSS.
+   ============================================================ */
+
+:root {
+    --brand-navy: #0c2340;
+    --brand-navy-deep: #091b33;
+    --brand-blue: #0064e0;
+    --brand-blue-hi: #2b7dfa;
+
+    --surface-app: #f4f7fc;
+    --surface-card: #ffffff;
+    --surface-line: #e5e7eb;
+
+    --text-primary: #0f172a;
+    --text-muted: #64748b;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+
+    --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-fast: 180ms;
+    --dur-base: 300ms;
+    --dur-slow: 520ms;
+
+    --focus-ring: 0 0 0 3px rgba(0, 100, 224, 0.28);
+}
+
+.dark {
+    --surface-app: #0f172a;
+    --surface-card: #1e293b;
+    --surface-line: #334155;
+    --text-primary: #e2e8f0;
+    --text-muted: #94a3b8;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+::-webkit-scrollbar        { width: 8px; height: 8px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  {
+    background: linear-gradient(180deg, #cbd5e1, #94a3b8);
+    border-radius: 4px;
+    transition: background var(--dur-base) var(--ease-out-soft);
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #94a3b8, #64748b); }
+.dark ::-webkit-scrollbar-thumb        { background: linear-gradient(180deg, #475569, #334155); }
+.dark ::-webkit-scrollbar-thumb:hover  { background: linear-gradient(180deg, #64748b, #475569); }
+
+button, a { transition: transform var(--dur-fast) var(--ease-out-soft),
+                       box-shadow var(--dur-base) var(--ease-out-soft),
+                       background-color var(--dur-fast) var(--ease-out-soft),
+                       color var(--dur-fast) var(--ease-out-soft); }
+
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ============================================================
+   SIDEBAR COLLAPSE STYLES (FULL CLOSE)
+   ============================================================ */
+
+/* Base transition rules */
+aside {
+    transition: transform var(--dur-base) var(--ease-out-soft) !important;
+    will-change: transform;
+}
+.pl-64 {
+    transition: padding-left var(--dur-base) var(--ease-out-soft) !important;
+    will-change: padding-left;
+}
+
+/* Sidebar collapsed state styles (fully closed) */
+html.sidebar-collapsed aside {
+    transform: translateX(-100%) !important;
+}
+
+/* Shift main content padding left to zero */
+html.sidebar-collapsed .pl-64 {
+    padding-left: 0 !important;
+}
+html.sidebar-collapsed #main-content {
+    padding-left: 0 !important;
+}
+
